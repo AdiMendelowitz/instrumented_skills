@@ -4,7 +4,7 @@
 # ~/.claude/skills/<name>, archiving whatever it replaces first.
 #
 # Usage:
-#   ./install.sh                              # installs all five skills
+#   ./install.sh                              # installs all six skills
 #   ./install.sh critique kb-search           # installs only the ones named
 
 set -euo pipefail
@@ -16,7 +16,7 @@ STAMP="$(date +%Y%m%d-%H%M)"
 if [ "$#" -gt 0 ]; then
     SKILLS=("$@")
 else
-    SKILLS=(critique retrospective handoff kb-search close-session)
+    SKILLS=(critique retrospective handoff kb-search close-session groundwork)
 fi
 
 echo "Preflight:"

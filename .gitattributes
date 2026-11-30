@@ -1,2 +1,2 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Auto detect text files and keep LF in every checkout, so file sizes and md5s match on Windows
+* text=auto eol=lf

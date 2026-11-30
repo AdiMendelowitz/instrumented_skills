@@ -1,0 +1,32 @@
+# House banned vocabulary and American spelling variants, one regular expression per line.
+# Used by the NFR-04 grep over SKILL.md, references and templates. Lines starting with # are comments.
+delve
+pivotal
+underscore
+foster
+testament
+tapestry
+intricate
+enhance
+crucial
+realm
+showcase
+leverage
+seamless
+vibrant
+nestled
+boasts
+journey
+metaphorical landscape
+initializ
+organiz
+prioritiz
+summariz
+recogniz
+analyz
+optimiz
+behavior
+color
+center
+catalog
+defense

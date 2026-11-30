@@ -1,0 +1,94 @@
+[
+  {
+    "query": "i'm about to start a new side project, a python package that flags forecast drift for our finance team. before i just start coding can you help me work out what the outcome should be, the milestones and when i can realistically ship it?",
+    "should_trigger": true
+  },
+  {
+    "query": "Can you write me a PRD and a milestone timeline for the churn analysis I'm doing for the product team? I need target dates and a rough estimate for each stage, with a note on how sure you are.",
+    "should_trigger": true
+  },
+  {
+    "query": "audit my checkout-experiments folder and tell me what's missing in terms of project structure: goals, risks, decisions, status. don't change anything yet",
+    "should_trigger": true
+  },
+  {
+    "query": "I have seven projects on the go and everything is half done, so I keep switching. Which of them should I work on this week, and should I park any?",
+    "should_trigger": true
+  },
+  {
+    "query": "set up a RAID register for the 12-week CV portfolio programme. I want to know what could derail it and what I would do if it did",
+    "should_trigger": true
+  },
+  {
+    "query": "my thesis-prep folder is a mess of notes and drafts. can you retrofit some project structure onto it without moving or deleting any of my files?",
+    "should_trigger": true
+  },
+  {
+    "query": "this project is two weeks behind. the milestone dates are in PLAN.md. should I re-baseline or cut scope, and who has to approve it?",
+    "should_trigger": true
+  },
+  {
+    "query": "I finished the blog series. Do a proper project close: did it achieve what the brief said, and which risks am I accepting by stopping here?",
+    "should_trigger": true
+  },
+  {
+    "query": "How should I structure a six-week data analysis so I know whether it worked? I want a brief with a measurable outcome and a go/no-go before I commit any time.",
+    "should_trigger": true
+  },
+  {
+    "query": "this repo has a .planning folder from GSD but no dates or risks anywhere. add whatever project-level governance is missing without touching .planning",
+    "should_trigger": true
+  },
+  {
+    "query": "run the next GSD phase for this repo, phase 3 is already planned and I just want it executed",
+    "should_trigger": false
+  },
+  {
+    "query": "write me a retro for today's session: what went well, what didn't, and two actions for tomorrow",
+    "should_trigger": false
+  },
+  {
+    "query": "summarise this handoff note in five lines so I can paste it into Slack",
+    "should_trigger": false
+  },
+  {
+    "query": "plan my calendar for next week: dentist on Tuesday at 10, and I need to fit in ten hours of study around work",
+    "should_trigger": false
+  },
+  {
+    "query": "what are the risks of using polars instead of pandas in our ETL? we process about 20 GB a night",
+    "should_trigger": false
+  },
+  {
+    "query": "fix the failing test in test_cost.py, it complains about a missing rate for the haiku model",
+    "should_trigger": false
+  },
+  {
+    "query": "critique this README and tell me what is weak about it before I publish the repo",
+    "should_trigger": false
+  },
+  {
+    "query": "close out this session: write the handoff and the prompt I should paste into tomorrow's session",
+    "should_trigger": false
+  },
+  {
+    "query": "write a to-do list for today: laundry, email Dana, review the pull request, book the dentist",
+    "should_trigger": false
+  },
+  {
+    "query": "what is the difference between Scrum and Kanban? explain it simply, I am preparing for an interview",
+    "should_trigger": false
+  },
+  {
+    "query": "write ARCHITECTURE.md and a TESTING.md for my repo",
+    "should_trigger": false
+  },
+  {
+    "query": "set up Claude Code hooks to block rm -rf",
+    "should_trigger": false
+  },
+  {
+    "query": "write a PRD with user stories and acceptance criteria for my app, then plan milestones",
+    "should_trigger": true
+  }
+]
