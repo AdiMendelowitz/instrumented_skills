@@ -3,7 +3,7 @@
 # folder to %USERPROFILE%\.claude\skills\<name>, archiving whatever it replaces first.
 #
 # Usage:
-#   .\install.ps1                                   # installs all five skills
+#   .\install.ps1                                   # installs all six skills
 #   .\install.ps1 -Skills critique,kb-search         # installs only the ones named
 #
 # If Windows blocks the script (downloaded from a zip), unblock it first:
@@ -11,7 +11,7 @@
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 param(
-    [string[]]$Skills = @("critique", "retrospective", "handoff", "kb-search", "close-session"),
+    [string[]]$Skills = @("critique", "retrospective", "handoff", "kb-search", "close-session", "groundwork"),
     [string]$Source = $PSScriptRoot,
     [string]$Destination = "$env:USERPROFILE\.claude\skills"
 )

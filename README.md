@@ -3,13 +3,13 @@
 [![ci](https://github.com/AdiMendelowitz/instrumented_skills/actions/workflows/ci.yml/badge.svg)](https://github.com/AdiMendelowitz/instrumented_skills/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-**Five Claude Code skills that write their state to disk and read it back before acting,
+**Six Claude Code skills that write their state to disk and read it back before acting,
 so the next session starts from what the last one settled.**
 
 Work that spans many sessions loses its decisions. A week later, a plan that was only
 proposed reads exactly like one that was agreed, and a defect found on Monday gets found
 again on Thursday. Each skill here covers one place where that happens (a review, a
-retrospective, a handoff, a search and the end of a session) and fixes it the same way,
+retrospective, a handoff, a search, the end of a session and the project's own plan) and fixes it the same way,
 with a log that the next run reads first.
 
 ## Quick start
@@ -17,7 +17,7 @@ with a log that the next run reads first.
 ```bash
 git clone https://github.com/AdiMendelowitz/instrumented_skills
 cd instrumented_skills
-./install.sh                    # macOS and Linux: copies all five skills to ~/.claude/skills/
+./install.sh                    # macOS and Linux: copies all six skills to ~/.claude/skills/
 ```
 
 ```powershell
@@ -36,6 +36,7 @@ after you change the file, and the review starts from the first run's log.
 | [`handoff`](handoff/) | Writes an end-of-session snapshot in eight labelled sections that keep decisions apart from suggestions, with a linter that checks the snapshot. | `/handoff [next objective]` |
 | [`kb-search`](kb-search/) | Ranks the logs, journals and snapshots the other three write with BM25, using the Python standard library and no model call. | `/kb-search` |
 | [`close-session`](close-session/) | Runs retrospective, critique and handoff as one end-of-session pipeline, then writes the prompt that opens the next session. | `/close-session` |
+| [`groundwork`](groundwork/) | Plans, audits and governs a project in files (brief, plan, risks, decisions, status and a portfolio across projects) and recomputes its status from those files before it reports. | `/groundwork <request>` |
 
 Each skill works on its own. The reasoning behind them, one post per skill, is on the
 blog: [Skills That Remember](https://blog.adimendelowitz.dev/skills/intro.html).
@@ -91,6 +92,10 @@ skills it runs. It runs the `retrospective`, `critique` and `handoff` protocols 
 of that retro, an independent verification pass that writes the handoff) and then builds
 the next session's opening prompt from their output.
 
+`groundwork` sits outside it too. It keeps project records of its own (brief, plan, risks,
+decisions and status) and hands a session to `handoff` and `close-session` when they are
+installed.
+
 </details>
 
 ## Optional hooks and tests
@@ -104,8 +109,8 @@ the next session's opening prompt from their output.
 A hook runs automatically once it is registered in `settings.json`. The retrospective
 README shows its registration, and `handoff/CLAUDE_md-snippet.md` shows the handoff one.
 The Python tools use the standard library only. CI runs the `handoff` and `kb-search` test
-suites on every push with Python 3.13, and you can run them with `python -m pytest -q` in
-each `tools/` folder. `retro_capture.py` has no test suite yet.
+suites and the `groundwork` self-tests on every push, on Linux and Windows with Python 3.13
+and 3.15, and you can run the test suites with `python -m pytest -q` in each `tools/` folder. `retro_capture.py` has no test suite yet.
 
 ## Where files go
 

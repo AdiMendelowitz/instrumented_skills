@@ -71,6 +71,16 @@ produce a meaningless number.
 somewhere unusual, and keep the exclusion itself, since short, keyword-dense machinery files
 otherwise outrank real content.
 
+## Evaluation
+
+On 2026-11-22, on 24 questions over 257 files of the author's own notes, kb-search placed the
+answer's section in its top 5 for 19 questions and grep for 15 (recall@5 0.792 against 0.625),
+and returned a mean of 829 tokens per question against 183,154 for an unranked grep of every
+content word, which is a ceiling on grep's cost and no typical saving. The notes are private,
+so a clone cannot repeat the run. The method, the interval, the test and the limits are in
+[`evals/results-2026-11.md`](evals/results-2026-11.md), and `python tools/eval_kb.py --selftest`
+checks the scorer.
+
 ## Files
 
 ```
@@ -80,4 +90,6 @@ tools/index.py                core (chunking, tokenisation, BM25, JSON cache) an
 tools/search.py               query entry point (always exits 0, status in JSON)
 tools/test_index.py           tests for the core and the build command
 tools/test_search.py          tests for ranking and the four degradation states
+tools/eval_kb.py              the scorer of the evaluation, with its own self-test
+evals/results-2026-11.md      the evaluation's method, results and limits
 ```

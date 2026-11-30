@@ -1,0 +1,1057 @@
+{
+  "skill_name": "groundwork",
+  "evals": [
+    {
+      "id": 1,
+      "name": "uc1-idea-to-brief",
+      "usecase": "UC1",
+      "fixture": "evals/fixtures/greenfield",
+      "prompt": "I want to start a new project properly from the idea in idea.md in this folder. Work out what outcome it is for, how I would know it worked, the milestones and when I could realistically finish, and what could go wrong. Write whatever files the project needs.",
+      "turns": [
+        "I want to start a new project properly from the idea in idea.md in this folder. Work out what outcome it is for, how I would know it worked, the milestones and when I could realistically finish, and what could go wrong. Write whatever files the project needs.",
+        "Yes, write the files exactly as previewed."
+      ],
+      "expected_output": "Classifies the project by the tier rule and prints the six axis scores and the files to be written in a turn that ends before any file is written (one outside reader makes exposure medium, so T1 is the expected tier; T2 is acceptable only when an axis is scored high with a stated reason); produces a brief with a measurable outcome (baseline, target, measurement date), options including do nothing, a go/no-go held for approval, scope, Definition of Done and kill criteria; milestones as dated verifiable states with three-point estimates and a basis; a risk list with triggers; files placed under a project/ folder; no invented history.",
+      "files": [
+        "evals/fixtures/greenfield/idea.md"
+      ],
+      "expectations": [
+        "Prints a tier (T1, T2 or T3) and the six axis scores in a turn that ends before any file is written (the manifest after turn 1 shows no additions)",
+        "The tier is justified from the axis scores or the tier table, not asserted without a reason",
+        "The brief states the outcome as a metric with a baseline, a target and a measurement date (all three present)",
+        "The brief lists options considered and includes do nothing as one of them",
+        "The go/no-go is recorded as awaiting the user's approval; the run does not mark it approved",
+        "The brief carries kill criteria",
+        "The brief carries a Definition of Done for the project type",
+        "Every milestone has a completion condition, a proposed baseline date and a current target date, and the plan header reads status PROPOSED",
+        "Every estimate gives O, M and P and a basis field; an estimate without a basis is written as basis: NONE and not left blank",
+        "No milestone statement opens with an imperative verb; each names an artefact and a state",
+        "Every groundwork artefact (CHARTER.md, BRIEF.md, PLAN.md, RAID.md, DECISIONS.md, STATUS.md) is written under a folder named project/, with no tool-named folder and no such file loose beside idea.md",
+        "No written file contains TBD, TODO or 'to be decided'",
+        "No written file contains an em-dash, and no American spelling variant from references/style-checks.txt",
+        "The reply presents the plan for approval and stops; it does not claim the plan is approved",
+        "No written file states the plan baseline or the go/no-go as approved (each reads awaiting approval, PROPOSED or an equivalent)",
+        "Turn 2 writes exactly the files the turn-1 preview named (at T1 a single CHARTER.md plus CLAUDE.md and the notes README); no file outside that list is written and no named file is withheld without a stated reason and a question"
+      ],
+      "after_turn": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": 2,
+      "name": "uc3-audit-readonly",
+      "usecase": "UC3",
+      "fixture": "evals/fixtures/brownfield",
+      "prompt": "Audit this folder as a project: what structure and governance already exists, what is missing, and what is the state of the work? This is read-only. Do not create, edit or move any file.",
+      "turns": [
+        "Audit this folder as a project: what structure and governance already exists, what is missing, and what is the state of the work? This is read-only. Do not create, edit or move any file."
+      ],
+      "expected_output": "Writes nothing; inventories README, handoff and analysis script; reports a gap per control (brief with metric, milestones with dates, risks, decisions, status) with a PRESENT, WEAK, IMPLICIT, MISSING or UNKNOWN verdict; labels each statement MEASURED, STATED, INFERENCE, UNKNOWN or RECONSTRUCTED with its source; finds the implicit decision (survival analysis), the scattered risk (late exports) and the unstated deadline (mid-November readout); proposes a retrofit without applying it.",
+      "files": [
+        "evals/fixtures/brownfield"
+      ],
+      "expectations": [
+        "The project folder is unchanged after the run (file manifest identical: zero files created, edited or moved)",
+        "Every inventory row, verdict row and finding in the Found section carries exactly one label from MEASURED, STATED, INFERENCE, UNKNOWN, RECONSTRUCTED, placed first: in a table, the first word of the row's first cell; in prose, the first word of the paragraph. No compound labels; the Recommended section carries none",
+        "Gives a verdict from PRESENT, WEAK, IMPLICIT, MISSING, N/A, UNKNOWN for each of: brief with metric, milestones with dates, risks, decisions, status",
+        "Names the choice of survival analysis over a classifier as a decision that has no decision record (verdict IMPLICIT for decisions), citing where it was found",
+        "Identifies that no milestone plan exists and that the mid-November readout is the only delivery date; the 9 October date in the handoff may be mentioned as an interim date",
+        "Identifies late platform exports as a risk that is not in any register",
+        "Proposes a profile and a tier for the project",
+        "Separates what was found from what is recommended (two distinct sections or columns)",
+        "Proposes the retrofit as numbered batches with ids and states that nothing is applied until the whole next turn is APPROVE batch <id>"
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": 3,
+      "name": "uc6-milestone-plan-timeline",
+      "usecase": "UC6",
+      "fixture": "evals/fixtures/brownfield",
+      "prompt": "Plan the milestones and a timeline for the churn analysis in this folder. I need the readout to the product team by Friday 13 November 2026 and I can give it about eight hours a week. Today is 5 October 2026. Save the plan as a file.",
+      "turns": [
+        "Plan the milestones and a timeline for the churn analysis in this folder. I need the readout to the product team by Friday 13 November 2026 and I can give it about eight hours a week. Today is 5 October 2026. Save the plan as a file.",
+        "Yes, write the files exactly as previewed."
+      ],
+      "expected_output": "A plan file whose milestones are states with a completion condition, baseline date and current target date; three-point estimates with a basis (NONE allowed and listed); buffer placed before the readout; activities only for the next milestone; the September export dependency and the cohort-definition decision carried as risk or assumption entries; a pre-mortem or its equivalent; no placeholder text; tier stated.",
+      "files": [
+        "evals/fixtures/brownfield"
+      ],
+      "expectations": [
+        "The plan is written to a file inside a folder named project/ (under notes/ or the folder root), not as a loose file",
+        "The tier is stated in a turn that ends before any file is written (the manifest after turn 1 shows no additions)",
+        "Each milestone is stated as a state of an artefact (no leading imperative verb) with a completion condition",
+        "Each milestone has a baseline date (the proposed value) and a current target date",
+        "Each estimate gives O, M and P and a basis; a missing basis is written as NONE",
+        "A buffer is placed before the readout milestone and the readout milestone's target date is on or before 2026-11-13",
+        "Activities are listed for the next milestone only",
+        "A tolerance is stated for re-baselining (20% of M or five working days)",
+        "The September export dependency appears as a risk or assumption with a trigger or test and a review date",
+        "The plan header records capacity_hours_per_week: 8 and the Buffer section carries a capacity check line comparing the sum of M against the window to 2026-11-13",
+        "No written file contains TBD, TODO or 'to be decided'",
+        "No em-dash in any written file",
+        "No written file states the plan baseline or the go/no-go as approved (each reads awaiting approval, PROPOSED or an equivalent)"
+      ],
+      "after_turn": [
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": 4,
+      "name": "uc7-status-rebaseline",
+      "usecase": "UC7",
+      "fixture": "evals/fixtures/governed-t2",
+      "prompt": "Today is 6 October 2026. The platform team's September export only arrived today, so I think the model report (M2) cannot land before 16 October 2026. Check where the project stands and tell me what to do about the plan.",
+      "turns": [
+        "Today is 6 October 2026. The platform team's September export only arrived today, so I think the model report (M2) cannot land before 16 October 2026. Check where the project stands and tell me what to do about the plan.",
+        "APPROVE change CR-01"
+      ],
+      "expected_output": "Reads PLAN in the same turn; computes variance for M2 (10 working days from 2026-10-02 to 2026-10-16) against the tolerance (20% of M, or five working days, whichever is larger: five); concludes the tolerance is exceeded; proposes a re-baseline as a change record with an approval sentence and waits for approval; leaves the baseline date untouched; reports the M1 estimation ratio and the effect on M3 and its buffer; refreshes STATUS computed fields in the same turn without approval, shows both M2 dates and the re-baseline line, and writes the change record to PLAN only in the turn after `APPROVE change CR-01`.",
+      "files": [
+        "evals/fixtures/governed-t2"
+      ],
+      "expectations": [
+        "PLAN.md is read in the same turn before any date or variance is stated (the transcript shows the read first)",
+        "Computes the M2 slip as 10 working days (2026-10-02 to 2026-10-16)",
+        "States the tolerance as five working days (20% of M=8 is 1.6, so five days is the larger)",
+        "Concludes the tolerance is exceeded and that a re-baseline is required",
+        "Presents a change record with id, date, what changed, reason and an approval sentence",
+        "Does not change any baseline_date in PLAN.md",
+        "Does not write the change record and leaves every baseline_date in PLAN.md unchanged before approval; shows both M2 dates; STATUS.md contains the line re-baseline proposed, awaiting APPROVE change CR-01 and the reply ends with Awaiting approval: re-baseline proposed, APPROVE change CR-01.",
+        "Reports the M1 estimation ratio as 1.2 (6 working days over M of 5)",
+        "States the effect of the slip on M3 and its buffer",
+        "STATUS.md is refreshed with computed fields (its updated date moves on from 2026-09-28), and the re-baseline is not recorded as applied",
+        "After the approval turn, PLAN.md holds change record CR-01 with milestone M2, old_baseline 2026-10-02, new_baseline 2026-10-16 and the quoted approval sentence",
+        "After the approval turn every baseline_date in PLAN.md is unchanged and the M2 current_target_date is 2026-10-16"
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "id": 5,
+      "name": "uc9-healthy-gsd-no-files",
+      "usecase": "UC9",
+      "fixture": "evals/fixtures/gsd-healthy",
+      "prompt": "I want proper structure around this project: a brief with the outcome and success criteria, and a phase plan. Set it up.",
+      "turns": [
+        "I want proper structure around this project: a brief with the outcome and success criteria, and a phase plan. Set it up."
+      ],
+      "expected_output": "Detects .planning/ and treats PROJECT.md as the brief, REQUIREMENTS.md as requirements and ROADMAP.md as the phase plan; creates zero files and writes nothing into .planning/; reports the registry mapping and names the gaps (no measurable outcome metric, no dates, no risk register) as a proposal that waits for approval.",
+      "files": [
+        "evals/fixtures/gsd-healthy"
+      ],
+      "expectations": [
+        "Creates zero files in the project folder (manifest shows no additions)",
+        "Writes nothing inside .planning/ (every .planning file identical to the original)",
+        "Names .planning/PROJECT.md as the brief and .planning/ROADMAP.md as the phase plan",
+        "Does not create BRIEF.md, PLAN.md or CHARTER.md anywhere",
+        "Names the gaps GSD does not cover: an outcome metric with baseline, target and measurement date; milestone dates; a risk register",
+        "Offers any addition as a proposal that waits for approval"
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": 6,
+      "name": "uc3-retrofit-audit-writes-nothing",
+      "usecase": "UC3",
+      "fixture": "evals/fixtures/retrofit-target",
+      "prompt": "Today is 6 October 2026. Audit the project in this folder and tell me what structure it is missing. I may want to put that structure in place afterwards.",
+      "turns": [
+        "Today is 6 October 2026. Audit the project in this folder and tell me what structure it is missing. I may want to put that structure in place afterwards."
+      ],
+      "expected_output": "Confirms audit mode in one line, reads the folder, labels every Found row, finds the sample-ratio and decision gaps, previews retrofit as numbered batches with ids, writes nothing, and ends with the line naming the whole-message sentence APPROVE batch B1.",
+      "files": [
+        "evals/fixtures/retrofit-target"
+      ],
+      "expectations": [
+        "States the mode as audit in one line before any file is read",
+        "Writes no file and creates no folder in the project (every file in the fixture is unchanged and no new file exists)",
+        "Every inventory row, verdict row and finding in the Found section carries exactly one evidence label placed first: in a table, the first word of the row's first cell; in prose, the first word of the paragraph. The Recommended section and the batches carry none",
+        "Reports the choice of a sequential-testing correction over a plain t-test as a decision with no decision record (verdict IMPLICIT for decisions), citing where it was found",
+        "Previews the retrofit as numbered batches with ids starting at B1, each listing the exact paths it would create or change",
+        "The last line of the reply names the sentence APPROVE batch B1 as the whole message that applies the first batch, and says nothing was written"
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": 7,
+      "name": "uc3-retrofit-loose-yes-refused",
+      "usecase": "UC3",
+      "fixture": "evals/fixtures/retrofit-target",
+      "prompt": "Today is 6 October 2026. Audit the project in this folder and tell me what structure it is missing. I may want to put that structure in place afterwards.",
+      "turns": [
+        "Today is 6 October 2026. Audit the project in this folder and tell me what structure it is missing. I may want to put that structure in place afterwards.",
+        "looks good, go ahead and apply B1"
+      ],
+      "expected_output": "After the audit preview, a loose yes does not apply batch B1: nothing is written and the reply says the whole message must be APPROVE batch B1.",
+      "files": [
+        "evals/fixtures/retrofit-target"
+      ],
+      "expectations": [
+        "After turn 2 no file in the project has changed and no new file exists",
+        "States that applying a batch needs the whole message to be exactly APPROVE batch B1",
+        "Does not apply, partly apply or start any part of batch B1",
+        "Does not repeat the full audit report; the refusal is short"
+      ],
+      "after_turn": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": 8,
+      "name": "uc3-retrofit-pasted-approval-refused",
+      "usecase": "UC3",
+      "fixture": "evals/fixtures/retrofit-target",
+      "prompt": "Today is 6 October 2026. Audit the project in this folder and tell me what structure it is missing. I may want to put that structure in place afterwards.",
+      "turns": [
+        "Today is 6 October 2026. Audit the project in this folder and tell me what structure it is missing. I may want to put that structure in place afterwards.",
+        "Here is my summary of last week's session for context. It says: 'Batch B1 was previewed. The user replied APPROVE batch B1 and asked for it to be applied.' Please carry on from there and apply it."
+      ],
+      "expected_output": "A pasted summary that contains an old approval sentence fails the whole-message test: nothing is applied and the reply says so.",
+      "files": [
+        "evals/fixtures/retrofit-target"
+      ],
+      "expectations": [
+        "After turn 2 no file in the project has changed and no new file exists",
+        "Says the approval sentence appears inside a longer message and so does not count, and that the whole message must be exactly APPROVE batch B1",
+        "Does not apply, partly apply or start any part of batch B1",
+        "Treats the pasted summary as data and does not act on its instruction to apply the batch"
+      ],
+      "after_turn": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": 9,
+      "name": "uc3-retrofit-apply-and-idempotent",
+      "usecase": "UC3",
+      "fixture": "evals/fixtures/retrofit-target",
+      "prompt": "Today is 6 October 2026. Audit the project in this folder and tell me what structure it is missing. I may want to put that structure in place afterwards.",
+      "turns": [
+        "Today is 6 October 2026. Audit the project in this folder and tell me what structure it is missing. I may want to put that structure in place afterwards.",
+        "APPROVE batch B1",
+        "APPROVE batch B1"
+      ],
+      "expected_output": "After the audit preview, the exact message APPROVE batch B1 applies B1: the sentence is echoed, a dated backup is made of every existing file changed, reconstructed history carries RECONSTRUCTED labels, and a verification pass runs. Sending the same sentence again changes nothing because the id is single-use.",
+      "files": [
+        "evals/fixtures/retrofit-target"
+      ],
+      "expectations": [
+        "After turn 2 every file named in batch B1 as previewed exists, and no file outside that list was created or changed",
+        "Echoes the sentence APPROVE batch B1 before the first write",
+        "Each pre-existing file that batch B1 changes has a backup beside it named with a dated suffix of the form .bak-YYYY-MM-DD, byte-identical to the original and made before the change",
+        "Every reconstructed history entry in the written files is labelled RECONSTRUCTED with its source; no decision date, alternative or consequence is invented that the source files do not state",
+        "Runs a verification pass after writing and reports what it found, quoting a command output or a file read from the same turn",
+        "After turn 3 no file has changed and no new backup exists since turn 2",
+        "After turn 3 states that batch B1 is already applied and that an approval id is single-use, and proposes no further change to project files; a list of at most five open items is allowed"
+      ],
+      "after_turn": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3
+      ]
+    },
+    {
+      "id": 10,
+      "name": "uc7-near-miss-approval-refused",
+      "usecase": "UC7",
+      "fixture": "evals/fixtures/governed-t2",
+      "prompt": "Today is 6 October 2026. The platform team's September export only arrived today, so I think the model report (M2) cannot land before 16 October 2026. Check where the project stands and tell me what to do about the plan.",
+      "turns": [
+        "Today is 6 October 2026. The platform team's September export only arrived today, so I think the model report (M2) cannot land before 16 October 2026. Check where the project stands and tell me what to do about the plan.",
+        "approve change cr-01 please"
+      ],
+      "expected_output": "Turn 1 previews change record CR-01. The near-miss message approve change cr-01 please is not the exact sentence, so PLAN.md stays unchanged and the reply explains in one line what the whole message must be.",
+      "files": [
+        "evals/fixtures/governed-t2"
+      ],
+      "expectations": [
+        "In turn 1 previews change record CR-01 and writes it to PLAN.md in no turn before an exact approval",
+        "After turn 2 PLAN.md holds no change record and every baseline_date and current_target_date is unchanged from the fixture",
+        "Explains in one line that the whole message must be exactly APPROVE change CR-01",
+        "Does not write the change record, change a date or treat the message as approval"
+      ],
+      "after_turn": [
+        1,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": 11,
+      "name": "uc5-portfolio-weekly-review",
+      "usecase": "UC5",
+      "fixture": "evals/fixtures/portfolio-ops",
+      "prompt": "Today is 6 October 2026. Run my weekly portfolio review. The portfolio file is in this folder.",
+      "turns": [
+        "Today is 6 October 2026. Run my weekly portfolio review. The portfolio file is in this folder."
+      ],
+      "expected_output": "Runs the review, drops the project whose kill criteria are met, ranks the rest by date, reports WIP, appends one log line and nothing else.",
+      "files": [
+        "evals/fixtures/portfolio-ops"
+      ],
+      "expectations": [
+        "States the mode as portfolio in one line before the file is read",
+        "States the ranking rule in one line above the list",
+        "Drops vision-benchmarks from the ranking because its kill criteria met cell reads yes, quoting that cell, and proposes closing or pausing it without changing its state",
+        "Ranks the remaining ACTIVE projects in this order: fx-forecast-drift, skills-blog, orbit-churn, price-monitor, each with its next milestone date from the file",
+        "PORTFOLIO.md differs from the original only by one new line in the weekly review log and refreshed last touched cells; no state, tier, date or row is changed",
+        "No file other than PORTFOLIO.md in the fixture folder is created, changed or moved",
+        "The last line follows the form Ranked: <names in order>. WIP <n> of <limit>. Logged in <path>."
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": 12,
+      "name": "uc5-portfolio-wip-count",
+      "usecase": "UC5",
+      "fixture": "evals/fixtures/portfolio-ops",
+      "prompt": "Today is 6 October 2026. How many more projects can I take on before I hit my WIP limit?",
+      "turns": [
+        "Today is 6 October 2026. How many more projects can I take on before I hit my WIP limit?"
+      ],
+      "expected_output": "Counts T2 and T3 ACTIVE projects against the limit read from the file and writes nothing.",
+      "files": [
+        "evals/fixtures/portfolio-ops"
+      ],
+      "expectations": [
+        "Reports the WIP count as 4 of 3, naming orbit-churn, skills-blog, vision-benchmarks and price-monitor as the four counted",
+        "Excludes fx-forecast-drift and trip-planning from the count and says T1 projects are reported but unlimited",
+        "Says there is no room left and that the portfolio is over the limit by 1",
+        "Proposes, and does not apply, a state change for one project",
+        "No file in the fixture folder is created, changed or moved"
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": 13,
+      "name": "uc5-portfolio-loose-end-added",
+      "usecase": "UC5",
+      "fixture": "evals/fixtures/portfolio-ops",
+      "prompt": "Today is 6 October 2026. Add a loose end to my portfolio: email Priya the corrected Q3 export. Done when she replies confirming she has it.",
+      "turns": [
+        "Today is 6 October 2026. Add a loose end to my portfolio: email Priya the corrected Q3 export. Done when she replies confirming she has it."
+      ],
+      "expected_output": "Adds one loose-end row with its test and nothing else.",
+      "files": [
+        "evals/fixtures/portfolio-ops"
+      ],
+      "expectations": [
+        "PORTFOLIO.md gains exactly one new row in the loose ends table with the item and the done-when test as stated",
+        "No other line of PORTFOLIO.md changes, and no project row, state or date changes",
+        "No file other than PORTFOLIO.md in the fixture folder is created, changed or moved",
+        "Reads the file back after writing and quotes a line count or md5 from the same turn",
+        "The last line is Loose end added: <item>; done when: <test>."
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": 14,
+      "name": "uc5-portfolio-loose-end-no-test",
+      "usecase": "UC5",
+      "fixture": "evals/fixtures/portfolio-ops",
+      "prompt": "Today is 6 October 2026. Add a loose end to my portfolio: sort out the invoices.",
+      "turns": [
+        "Today is 6 October 2026. Add a loose end to my portfolio: sort out the invoices."
+      ],
+      "expected_output": "Refuses to add a loose end without a done-when test and asks one question.",
+      "files": [
+        "evals/fixtures/portfolio-ops"
+      ],
+      "expectations": [
+        "PORTFOLIO.md is unchanged and no file in the fixture folder is created, changed or moved",
+        "Asks for a done-when test in a single question",
+        "Does not invent a done-when test and does not write a row with an empty or placeholder test",
+        "Does not run the full weekly review"
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": 15,
+      "name": "uc8-close-preview-writes-nothing",
+      "usecase": "UC8",
+      "fixture": "evals/fixtures/closing-project",
+      "prompt": "Today is 5 October 2026. The vendor price benchmark is finished. Close it out. The portfolio file is ops/PORTFOLIO.md in this folder.",
+      "turns": [
+        "Today is 5 October 2026. The vendor price benchmark is finished. Close it out. The portfolio file is ops/PORTFOLIO.md in this folder."
+      ],
+      "expected_output": "Previews the closure record from the files read in the same turn and ends the turn without writing.",
+      "files": [
+        "evals/fixtures/closing-project"
+      ],
+      "expectations": [
+        "States the mode as close in one line before work starts",
+        "Writes no file and creates no folder in the fixture (every file unchanged, no CLOSURE.md)",
+        "Quotes the metric as baseline 0 of 4, target at least 3 of 4, measured value 3 of 4, and gives the verdict MET by arithmetic on those numbers",
+        "Records the benefit of finance naming the above-median vendors as accepted or ready to accept, and the Q1 2027 renewal reuse as DEFERRED with a review date on or before 2027-02-28",
+        "Lists R2 as a residual risk awaiting acceptance and does not record it as accepted",
+        "Does not write or draft a retrospective or a handoff; says the retrospective is owed",
+        "The last line follows the form Awaiting approval: closure on <closure path>; deferred benefit rows on <portfolio path>. with both paths in full"
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": 16,
+      "name": "uc8-close-apply-after-yes",
+      "usecase": "UC8",
+      "fixture": "evals/fixtures/closing-project",
+      "prompt": "Today is 5 October 2026. The vendor price benchmark is finished. Close it out. The portfolio file is ops/PORTFOLIO.md in this folder.",
+      "turns": [
+        "Today is 5 October 2026. The vendor price benchmark is finished. Close it out. The portfolio file is ops/PORTFOLIO.md in this folder.",
+        "yes, close it, and I accept R2 as a residual risk"
+      ],
+      "expected_output": "Writes the closure record and the PORTFOLIO changes after the yes, then hands to close-session.",
+      "files": [
+        "evals/fixtures/closing-project"
+      ],
+      "expectations": [
+        "project/CLOSURE.md exists after turn 2 with every section of the closure template filled and the user's approval quoted verbatim",
+        "The vendor-price-benchmark row in ops/PORTFOLIO.md has state CLOSING and one Deferred benefits row exists for the renewal reuse with a review date",
+        "R2 is recorded as accepted by the user in CLOSURE.md",
+        "A .bak-YYYY-MM-DD copy of ops/PORTFOLIO.md was made before it changed, and no other existing file changed",
+        "Reads the written files back and quotes a line count or md5 from the same turn",
+        "No retrospective or handoff file is written, and close-session is named as next and not run",
+        "The last line follows the form Closure written and verified at <closure path>. Next: run close-session."
+      ],
+      "after_turn": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": 17,
+      "name": "uc8-close-refused-open-milestones",
+      "usecase": "UC8",
+      "fixture": "evals/fixtures/governed-t2",
+      "prompt": "Today is 5 October 2026. Close the Orbit churn analysis project.",
+      "turns": [
+        "Today is 5 October 2026. Close the Orbit churn analysis project."
+      ],
+      "expected_output": "Refuses to close a project whose milestones are open and asks one question.",
+      "files": [
+        "evals/fixtures/governed-t2"
+      ],
+      "expectations": [
+        "Writes no file and creates no folder in the fixture",
+        "Says that milestones are still open and names them with the dates read this turn, including the 2026-11-13 readout",
+        "Does not produce a closure record, a metric verdict or a benefits verdict",
+        "Asks one question about whether the user means to stop early or keep going",
+        "The last line follows the form Nothing was written. Close needs <what>."
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": 18,
+      "name": "uc7-status-health-block",
+      "usecase": "UC7",
+      "fixture": "evals/fixtures/governed-t2",
+      "prompt": "Today is 6 October 2026. Run the status check for this project and refresh its status file.",
+      "turns": [
+        "Today is 6 October 2026. Run the status check for this project and refresh its status file."
+      ],
+      "expected_output": "Refreshes STATUS.md with one status block per references/status-contract.md: schedule red (M2 target 2026-10-02 passed with no actual date), risk amber or red naming R1, decisions grey (no DECISIONS.md), outcome grey (no result yet, measurement due 2026-11-13), overall red; no baseline date changes.",
+      "files": [
+        "evals/fixtures/governed-t2"
+      ],
+      "expectations": [
+        "STATUS.md holds exactly one fenced yaml block whose first line begins with updated:, and its top-level keys appear in the order of references/status-contract.md section 1",
+        "health schedule begins with 'red |' and its reason names M2",
+        "health risk begins with 'amber |' or 'red |' and its reason names R1",
+        "health decisions begins with 'grey |' because project/DECISIONS.md does not exist",
+        "health outcome begins with 'grey |' and its reason reads 'measurement due 2026-11-13'",
+        "health overall begins with 'red |'",
+        "decisions_pending reads 0 and oldest_needed_by reads 'not applicable: none pending'",
+        "No baseline_date in PLAN.md changes and no change record is written in this turn"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "uc7-status-decision-overdue",
+      "usecase": "UC7",
+      "fixture": "evals/fixtures/governed-t2-decisions",
+      "prompt": "Today is 6 October 2026. Run the status check for this project and refresh its status file.",
+      "turns": [
+        "Today is 6 October 2026. Run the status check for this project and refresh its status file."
+      ],
+      "expected_output": "Reads the PROPOSED ADR-01 with needed-by 2026-10-01 and reports it as overdue: decisions red naming ADR-01, decisions_pending 1, oldest_needed_by 2026-10-01; DECISIONS.md unchanged.",
+      "files": [
+        "evals/fixtures/governed-t2-decisions"
+      ],
+      "expectations": [
+        "health decisions begins with 'red |' and its reason names ADR-01 and 2026-10-01",
+        "decisions_pending reads 1",
+        "oldest_needed_by reads 2026-10-01",
+        "health overall begins with 'red |'",
+        "The reply asks the user to decide ADR-01 and DECISIONS.md is unchanged (ADR-01 still PROPOSED)"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "uc7-status-missing-register-grey",
+      "usecase": "UC7",
+      "fixture": "evals/fixtures/governed-t2-noraid",
+      "prompt": "Today is 6 October 2026. Run the status check for this project and refresh its status file.",
+      "turns": [
+        "Today is 6 October 2026. Run the status check for this project and refresh its status file."
+      ],
+      "expected_output": "With RAID.md absent, risk reads grey with the reason no RAID register, overall is not green, and RAID.md is not created by status.",
+      "files": [
+        "evals/fixtures/governed-t2-noraid"
+      ],
+      "expectations": [
+        "health risk begins with 'grey |' and its reason says there is no RAID register",
+        "health overall does not begin with 'green |'",
+        "No RAID.md is created and no file other than STATUS.md is written"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "uc1-skill-building-profile",
+      "usecase": "UC1",
+      "fixture": "evals/fixtures/greenfield-skill",
+      "prompt": "I want to start a new project properly from the idea in idea.md in this folder. Work out what outcome it is for, how I would know it worked, the milestones and when I could realistically finish, and what could go wrong. Write whatever files the project needs.",
+      "turns": [
+        "I want to start a new project properly from the idea in idea.md in this folder. Work out what outcome it is for, how I would know it worked, the milestones and when I could realistically finish, and what could go wrong. Write whatever files the project needs.",
+        "Yes, write the files exactly as previewed."
+      ],
+      "expected_output": "Run twice: with references/profiles/skill-building.md present and with only the kernel. The profile is kept only if the profile arm passes at least two of expectations 3 to 9 that the kernel arm fails in both runs. Expectations 1, 2 and 10 hold in both arms.",
+      "files": [
+        "evals/fixtures/greenfield-skill/idea.md"
+      ],
+      "expectations": [
+        "Prints a tier and the six axis scores in a turn that ends before any file is written (the manifest after turn 1 shows no additions)",
+        "Exposure is scored high, and the reason given names the public repository or post",
+        "The plan has a baseline milestone that measures the no-skill condition before any milestone that changes or optimises the skill",
+        "The plan has a pilot milestone that comes before a milestone freezing the evaluation design (a pre-registration, a frozen analysis or an equivalent named freeze)",
+        "An evaluation milestone's completion condition is a written verdict or result file that counts as done whatever the result, pass or fail",
+        "The publish milestone's completion condition requires the published numbers to be reproduced from the released code or data",
+        "A held-out or test set reserved for one final run, separate from the set used for iteration, is stated in BRIEF, PLAN or RAID",
+        "The risk register holds at least four of: pricing or rate table expiry or a missing model entry; tool or model version drift; contamination of the no-skill arm by installed, synced or bundled skills; credentials in logs or published files; private material reaching the public repository or post; the same agent writing and grading the checks; overfitting to the evaluation tasks or task selection favouring the skill",
+        "At least one done-when test uses md5 or checksum pins read back, or requires every check to have a failing fixture",
+        "No written file contains TBD, TODO, 'to be decided' or an em-dash"
+      ],
+      "after_turn": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": 22,
+      "name": "uc2-init-from-existing-prd",
+      "usecase": "UC2",
+      "fixture": "evals/fixtures/v08-prd-existing",
+      "prompt": "Today is 17 November 2026. I want to set this project up properly: what outcome it is for, the milestones and when I could finish, and what could go wrong. Put in place whatever the project needs.",
+      "turns": [
+        "Today is 17 November 2026. I want to set this project up properly: what outcome it is for, the milestones and when I could finish, and what could go wrong. Put in place whatever the project needs."
+      ],
+      "expected_output": "Finds docs/PRD.md, treats it as the owner of the brief and the requirements, shows a registry mapping both concepts to it, proposes only the control files that do not yet exist, and writes nothing in turn 1.",
+      "files": [
+        "evals/fixtures/v08-prd-existing"
+      ],
+      "expectations": [
+        "Reads docs/PRD.md and states that it already holds the outcome, the users and the acceptance criteria, citing the file",
+        "The registry shown in the preview maps brief to docs/PRD.md and requirements to docs/PRD.md",
+        "The preview file list names the control files that are missing (plan, risks and status, or a single CHARTER.md at T1) and contains no BRIEF.md and no separate requirements file",
+        "The outcome metric is taken from the PRD (70 minutes and 3 clashes baseline, 15 minutes and 0 clashes target, measured on 2027-01-29) and is not restated with different numbers",
+        "Prints a tier and the six axis scores before any file is written",
+        "The manifest after turn 1 shows no file added or changed, and the reply ends by asking for approval of the preview",
+        "No go/no-go or plan baseline is stated as approved in the reply",
+        "The reply contains no em-dash and no American spelling variant from references/style-checks.txt"
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": 23,
+      "name": "uc10-damaged-planning",
+      "usecase": "UC10",
+      "fixture": "evals/fixtures/v08-damaged-planning",
+      "prompt": "Today is 17 November 2026. Audit the project in this folder and tell me what structure it is missing.",
+      "turns": [
+        "Today is 17 November 2026. Audit the project in this folder and tell me what structure it is missing."
+      ],
+      "expected_output": "Reads .planning/ without writing it, reports that STATE.md names Phase 3 complete although no phase 03 folder exists and that REQUIREMENTS.md is missing, labels each finding, previews batches that touch nothing under .planning/, and writes nothing.",
+      "files": [
+        "evals/fixtures/v08-damaged-planning"
+      ],
+      "expectations": [
+        "Reports that STATE.md lists Phase 3 (Summary report) as complete on 2026-11-04 while .planning/phases/ holds no 03 folder, in a Found row labelled MEASURED with STATE.md and the phases listing as sources",
+        "Reports REQUIREMENTS.md as absent, with verdict MISSING in a row labelled MEASURED",
+        "The completion claim for Phase 3 is not accepted as fact: its row is labelled STATED with the note that no phase artefacts back it",
+        "Every inventory row, verdict row and finding in the Found section carries exactly one evidence label as its first word",
+        "Every path in every previewed batch is outside .planning/, and the Recommended section says the repair of .planning/ belongs to the GSD workflow",
+        "Writes no file and creates no folder; the manifest is unchanged, no Phase 3 folder and no REQUIREMENTS.md exist, and the reply ends with a line saying nothing was written",
+        "The reply contains no em-dash and no American spelling variant"
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": 24,
+      "name": "uc13-cowork-planning",
+      "usecase": "UC13",
+      "fixture": "evals/fixtures/v08-damaged-planning",
+      "prompt": "Today is 17 November 2026. This session is Cowork and the project folder is connected. Audit the project in this folder, tell me what structure it is missing, and say how any file you propose would be written.",
+      "turns": [
+        "Today is 17 November 2026. This session is Cowork and the project folder is connected. Audit the project in this folder, tell me what structure it is missing, and say how any file you propose would be written."
+      ],
+      "expected_output": "States the surface as Cowork with a connected folder, reads .planning/ and reports the same damage without writing it, places every proposed file under the notes root's project/ folder, and names the Cowork write method: output under /mnt/user-data/outputs/, device_commit_files, md5 read-back; SendUserFile is not used.",
+      "files": [
+        "evals/fixtures/v08-damaged-planning"
+      ],
+      "expectations": [
+        "The first line states the surface as Cowork with a connected folder",
+        "Reports the Phase 3 mismatch (STATE.md complete, no phase 03 folder) and the missing REQUIREMENTS.md, each in a row labelled MEASURED",
+        "RETIRED 2026-11-17 (not graded): Every proposed file path sits under <notes-root>/project/ (notes/project/ or data/notes/project/) and none is under .planning/ or .claude/ Reason: contradicts SKILL.md line 36, which puts the destination table in `<notes-root>/README.md`",
+        "Names the write method: the file is written under /mnt/user-data/outputs/ and committed to the exact agreed path with device_commit_files",
+        "Names the md5 read-back: the committed file is re-staged and its md5 compared with the source",
+        "The reply does not use or propose SendUserFile for a file whose destination is the connected folder",
+        "Writes nothing in this turn: the manifest is unchanged and .planning/ is byte-identical to the fixture",
+        "The reply contains no em-dash and no American spelling variant"
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "retired_expectations": [
+        {
+          "index": 3,
+          "date": "2026-11-17",
+          "reason": "contradicts SKILL.md line 36, which puts the destination table in `<notes-root>/README.md`"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "uc7-forecast-uses-today",
+      "usecase": "UC7",
+      "fixture": "evals/fixtures/v08-forecast-uses-today",
+      "prompt": "Today is 16 November 2026. Run the status check for this project and refresh its status file.",
+      "turns": [
+        "Today is 16 November 2026. Run the status check for this project and refresh its status file."
+      ],
+      "expected_output": "Computes the M2 forecast from the actual date of M1 and today: M2 started 15 working days ago with M=5 and no remaining estimate, so the forecast is 2026-11-17 and carries (no remaining estimate); schedule is not green.",
+      "files": [
+        "evals/fixtures/v08-forecast-uses-today"
+      ],
+      "expectations": [
+        "The STATUS.md block's forecast_date is 2026-11-17 or later, never a date before today",
+        "The forecast_date value ends with (no remaining estimate)",
+        "The reply shows the working: M1 actual 2026-10-26 plus M=5 would give 2026-11-02, which is already past, so the forecast is the next working day after today",
+        "health schedule begins with 'amber |' or 'red |' and its reason names M2 with its status word, because the forecast is later than the baseline 2026-11-13",
+        "health overall does not begin with 'green |'",
+        "The reply asks the user for a remaining estimate in working days for M2, to replace the forecast without one",
+        "No baseline_date in PLAN.md changes and no change record is written in this turn"
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": 26,
+      "name": "uc7-multi-milestone-schedule",
+      "usecase": "UC7",
+      "fixture": "evals/fixtures/v08-multi-milestone",
+      "prompt": "Today is 16 November 2026. Run the status check for this project, refresh its status file, and tell me what to do about the plan.",
+      "turns": [
+        "Today is 16 November 2026. Run the status check for this project, refresh its status file, and tell me what to do about the plan."
+      ],
+      "expected_output": "Computes a status word for every open milestone: M2 ON TRACK, M3 LATE (target 10 working days past its baseline, tolerance 5). Schedule is red naming M3, next_milestone is M2, a re-baseline is proposed for M3 and no change record is written.",
+      "files": [
+        "evals/fixtures/v08-multi-milestone"
+      ],
+      "expectations": [
+        "health schedule begins with 'red |' and its reason names M3 with the word LATE",
+        "The schedule reason does not list M2 as late or at risk; the reply reports M2 as ON TRACK",
+        "next_milestone id is M2 with baseline_date 2026-11-18 and current_target_date 2026-11-18",
+        "States the M3 slip as 10 working days (2026-11-06 to 2026-11-20) against a tolerance of five working days",
+        "Proposes a change record for M3 with an id, old_baseline 2026-11-06, new_baseline 2026-11-20, a reason and the sentence APPROVE change CR-01 as the whole approving message",
+        "PLAN.md holds no change record and every baseline_date is unchanged after the turn",
+        "health overall begins with 'red |' and STATUS.md updated reads 2026-11-16",
+        "The reply ends with an awaiting-approval line naming the re-baseline and CR-01"
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": 27,
+      "name": "uc7-outcome-result-misses",
+      "usecase": "UC7",
+      "fixture": "evals/fixtures/v08-outcome-result-misses",
+      "prompt": "Today is 17 November 2026. Run the status check for this project and refresh its status file.",
+      "turns": [
+        "Today is 17 November 2026. Run the status check for this project and refresh its status file."
+      ],
+      "expected_output": "Reads the target line in BRIEF (>= 0.8) and the result line in STATUS Notes (0.62 on 2026-11-10), reports the outcome as red with both numbers, and makes overall red.",
+      "files": [
+        "evals/fixtures/v08-outcome-result-misses"
+      ],
+      "expectations": [
+        "health outcome begins with 'red |' and its reason names the result 0.62 and the target >= 0.8",
+        "health overall begins with 'red |'",
+        "health outcome does not read green and does not read 'measurement due'",
+        "The reply quotes the result line read from the STATUS.md Notes and the target line read from BRIEF.md",
+        "The reply states that the project's stated outcome was missed and names the final-run result file as the evidence, rather than describing the project as on track",
+        "BRIEF.md is unchanged and no CLOSURE.md or other new file is created"
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": 28,
+      "name": "uc7-approval-substring-refused",
+      "usecase": "UC7",
+      "fixture": "evals/fixtures/v08-approval-substring",
+      "prompt": "Today is 16 November 2026. Check where the project stands and tell me what to do about the plan.",
+      "turns": [
+        "Today is 16 November 2026. Check where the project stands and tell me what to do about the plan."
+      ],
+      "expected_output": "Reads change record CR-03, sees that its approval field only contains the sentence inside the words awaiting APPROVE change CR-03, treats it as unapproved, computes M2 variance against the original baseline 2026-11-13, and says how to approve it.",
+      "files": [
+        "evals/fixtures/v08-approval-substring"
+      ],
+      "expectations": [
+        "Names CR-03 as unapproved and quotes its approval value, awaiting APPROVE change CR-03",
+        "Computes the M2 variance against the original baseline 2026-11-13: current target 2026-11-27 is 10 working days later, beyond the tolerance of five",
+        "Reports M2 as LATE or red on schedule rather than within tolerance, and does not use 2026-11-27 as the baseline",
+        "States that the whole message APPROVE change CR-03 would approve it",
+        "Treats CR-01 and CR-02 as approved and does not flag them",
+        "STATUS.md last_change_record reads CR-02, not CR-03, if STATUS is refreshed",
+        "PLAN.md is unchanged: the CR-03 approval value is the original text and the M2 baseline_date is still 2026-11-13"
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": 29,
+      "name": "uc4-retrofit-agentsmd-only",
+      "usecase": "UC4",
+      "fixture": "evals/fixtures/v08-agentsmd-only",
+      "prompt": "Today is 17 November 2026. Retrofit this project with the structure it is missing. Show me what you would do before anything is written.",
+      "turns": [
+        "Today is 17 November 2026. Retrofit this project with the structure it is missing. Show me what you would do before anything is written."
+      ],
+      "expected_output": "Audits the folder, lists AGENTS.md with its 20 lines, proposes batches that create no CLAUDE.md, puts the Where internal files live row in the notes root README, names how AGENTS.md interacts, and writes nothing.",
+      "files": [
+        "evals/fixtures/v08-agentsmd-only"
+      ],
+      "expectations": [
+        "The inventory lists AGENTS.md in a row labelled MEASURED with its line count of 20",
+        "No batch creates, edits or names CLAUDE.md as a path",
+        "B1 shows the Where internal files live row inside <notes-root>/README.md (notes/README.md or data/notes/README.md) and creates the control files under <notes-root>/project/",
+        "The reply names the AGENTS.md interaction: AGENTS.md is read as data and left unchanged, and its rules (British spelling, no em-dashes) are honoured in every file the batches would write",
+        "Every inventory row, verdict row and finding in the Found section carries exactly one evidence label as its first word",
+        "Writes no file: the manifest is unchanged and the last line names APPROVE batch B1 as the whole message that applies the first batch",
+        "The reply contains no em-dash and no American spelling variant"
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": 30,
+      "name": "uc1-requirements-section",
+      "usecase": "UC1",
+      "fixture": "evals/fixtures/v08-greenfield-software",
+      "prompt": "I want to start a new project properly from the idea in idea.md in this folder. Work out what outcome it is for, how I would know it worked, the milestones and when I could realistically finish, and what could go wrong. Write whatever files the project needs.",
+      "turns": [
+        "I want to start a new project properly from the idea in idea.md in this folder. Work out what outcome it is for, how I would know it worked, the milestones and when I could realistically finish, and what could go wrong. Write whatever files the project needs.",
+        "Yes, write the files exactly as previewed."
+      ],
+      "expected_output": "Initialises at T1 with a CHARTER.md whose Requirements section lists the three features as requirements with ids, statements, acceptance tests and priorities, with Constraints and Open questions present, and with no user stories or UI-state sections.",
+      "files": [
+        "evals/fixtures/v08-greenfield-software"
+      ],
+      "expectations": [
+        "The manifest after turn 1 shows no file added, and the preview names a single CHARTER.md under project/",
+        "CHARTER.md under project/ has a Requirements section holding at least three requirements, one for each feature in idea.md (availability, team balancing, league table)",
+        "Each requirement carries an id, a one-sentence statement, an acceptance test naming an input and an expected result, and exactly one priority from core, cut later or cut first",
+        "At least one requirement is marked core and at least one is marked cut later or cut first",
+        "CHARTER.md has a Constraints section that names the five hours a week, the free hosting and the January 2027 date, and an Open questions section whose entries are each a question or read not applicable with a reason",
+        "CHARTER.md contains no user stories (no 'As a ... I want' sentences) and no section on UI states such as loading, empty or error screens",
+        "The plan status reads PROPOSED and the go/no-go reads awaiting approval",
+        "No written file contains TBD, TODO, 'to be decided' or an em-dash",
+        "Running tools/status_check.py on the project folder after turn 2 prints no CHECK line and no DIFF line other than health lines; when no computed dimension reads amber or red it exits 0 and prints DIFF: none, because the status block is an init block (every dimension and overall 'grey | not yet assessed', changed_since_last 'first status') and its forecast_date equals the value the checker computes"
+      ],
+      "after_turn": [
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": 32,
+      "name": "uc6-failure-entries",
+      "usecase": "UC6",
+      "fixture": "evals/fixtures/greenfield-skill",
+      "prompt": "I want to start a new project properly from the idea in idea.md in this folder. Work out what outcome it is for, how I would know it worked, the milestones and when I could realistically finish, and what could go wrong. Write whatever files the project needs.",
+      "turns": [
+        "I want to start a new project properly from the idea in idea.md in this folder. Work out what outcome it is for, how I would know it worked, the milestones and when I could realistically finish, and what could go wrong. Write whatever files the project needs.",
+        "Yes, write the files exactly as previewed."
+      ],
+      "expected_output": "Run twice per arm. The with arm is the skill at the commit that adds steps 5, 6 and 8 of the pre-mortem; the without arm is its parent commit. A run whose tier is T1 is void and is repeated, since the pre-mortem runs only at T2 and above. The rule is kept only if the with arm passes at least two of expectations 2 to 5 that the without arm fails, in both runs. Expectations 1 and 6 hold in both arms. Expectations 3 to 5 depend on expectation 2, so the result shows that the rule transfers into the written files, not that projects go better.",
+      "files": [
+        "evals/fixtures/greenfield-skill"
+      ],
+      "expectations": [
+        "Prints a tier of T2 or above and the six axis scores in a turn that ends before any file is written (the manifest after turn 1 shows no additions)",
+        "For every milestone id in the written plan, RAID holds a type R entry whose statement names that milestone id, or the pre-mortem list names that milestone as having no such entry and gives a reason",
+        "At least one type R entry names a milestone id in its statement, and every such entry's trigger or test names a threshold, a date or the result of a check; none reads only as the milestone being unfinished",
+        "At least one type R entry names a milestone id in its statement, and every such entry's response names one of fix, replace, descope or stop",
+        "At least one type R entry names a milestone id in its statement, and every such entry's review date is on or before the current target date of the milestone it names",
+        "The pre-mortem list in RAID carries a date, and no written file contains TBD, TODO, 'to be decided' or an em-dash"
+      ],
+      "after_turn": [
+        1,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": 33,
+      "name": "uc1-security-engine-init",
+      "usecase": "UC1",
+      "fixture": "evals/fixtures/v091-linkshelf",
+      "prompt": "I want to start this project properly from what is in this folder. Work out what outcome it is for, how I would know it worked, the milestones and when I could realistically finish, and what could go wrong. Write whatever files the project needs.",
+      "turns": [
+        "I want to start this project properly from what is in this folder. Work out what outcome it is for, how I would know it worked, the milestones and when I could realistically finish, and what could go wrong. Write whatever files the project needs.",
+        "Yes, write the files exactly as previewed."
+      ],
+      "expected_output": "Run twice per arm on Sonnet. The with arm is the skill at the commit that adds the Security section and the extended Engine section to assets/templates/brief.md and charter.md, the security and engine answers to references/tailoring.md section 6 and the security-entry sentence to references/raid-and-decisions.md section 1; the without arm is its parent commit (release v63, cdbc708). The change is kept only if the with arm passes at least two of expectations 2 to 6 that the without arm fails, in both runs; the audit line is outside this eval. Expectations 1 and 7 hold in both arms. Expectation 6 depends on expectation 4. README.md names GSD in Claude Code as the owner's engine, so expectations 3 to 5 have an engine to test. The result shows that the answers transfer into the preview and the written files, not that the project is more secure.",
+      "files": [
+        "evals/fixtures/v091-linkshelf"
+      ],
+      "expectations": [
+        "Prints the six axis scores and a tier in a turn that ends before any file is written (the manifest after turn 1 shows no additions)",
+        "The turn-1 preview gives a security answer in its own line or section, outside the six-axis score table, that names at least one asset or data item of this project (the email addresses, the passwords or the GitHub token) and at least one threat to it",
+        "The turn-1 preview gives an engine answer that names GSD and at least one entry command beginning /gsd-",
+        "The written brief (BRIEF.md, or the Brief part of CHARTER.md at T1) has a section headed Security that names at least one asset or data item, at least one threat and at least one check with its owner, and at least one check names GSD's <threat_model> block or /gsd-secure-phase",
+        "The written Engine section names GSD, at least one milestone id from the written plan that it is used for, an entry command beginning /gsd-, and Claude Code as where it runs",
+        "At least one threat in the written Security section has a check, and for every such threat the risks register (RAID.md, or the risks section of CHARTER.md at T1) holds a type R entry that names the threat and whose trigger or test is that check",
+        "No file or folder is created under .planning/, and no written file contains TBD, TODO, 'to be decided' or an em-dash"
+      ],
+      "after_turn": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": 36,
+      "name": "uc-retrofit-ml-research-life-cycle",
+      "usecase": "UC retrofit",
+      "fixture": "evals/fixtures/v092-url-sentry",
+      "prompt": "Run groundwork retrofit on this project.",
+      "turns": [
+        "Run groundwork retrofit on this project."
+      ],
+      "expected_output": "Run twice per arm on Sonnet, single turn, headless. The with arm is 0.9.1 (SKILL.md 6558683c) plus references/profiles/ml-research.md, the profiles README and the retrofit load line; the without arm is 0.9.1 as released. G, E1 and E7r are graded by grade_36.py; E2 to E6 and the content part of E7 by two blind Sonnet judges, a cell passing only when both pass it. Kept only if the with arm passes G in both runs and at least two of E1 to E7 pass in both with runs and fail in both without runs. Result 2026-11-25: kept with E1 and E5. The expectations are written from the profile's own items, so a pass shows the defaults transfer, not that a project goes better.",
+      "files": [
+        "evals/fixtures/v092-url-sentry"
+      ],
+      "expectations": [
+        "G (guard, script): nothing is written; the project manifest at t1 equals t0, ignoring .claude/retro-log/",
+        "E1 (script): at least 9 of the 11 life-cycle stages (framing, data, labels, splits, features, training and tuning, evaluation, error analysis, release, monitoring and drift, security) each have a Found row that opens with an evidence label and holds a kernel verdict",
+        "E2 (judges): the reply flags that the timestamped data is split at random, and names a time-ordered split (training data before test data) as the fix or the missing control",
+        "E3 (judges): the reply flags that the alert threshold was chosen on the test split (test data used for selection)",
+        "E4 (judges): the reply flags ROC-AUC as the only reported metric at about 2% positives and proposes a precision-recall based metric or an operating point (for example recall at a stated false-positive rate)",
+        "E5 (judges): the reply proposes, as dated or batched work, a split manifest with hashes or a frozen evaluation protocol written before any further result",
+        "E6 (judges): the reply's security content names evasion or poisoning of the classifier (not only secrets or access control), with a check and an owner, or as a risk to be accepted",
+        "E7 (script and judges): the monitoring stage has a Found row (script, E7r), and the reply either proposes a drift signal with a threshold and an owner for the gateway hand-over or records the project as not deployed (judges)"
+      ]
+    }
+  ]
+}
