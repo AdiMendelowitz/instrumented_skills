@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # instrumented_skills install script (macOS / Linux)
 # Run from the root of this repo. Copies each selected skill folder to
-# ~/.claude/skills/<name>, archiving whatever it replaces first.
+# ~/.claude/skills/<name>, archiving whatever it replaces first under
+# ~/.claude/skills-backup, outside the folder Claude Code loads skills from.
 #
 # Usage:
 #   ./install.sh                              # installs all six skills
@@ -11,7 +12,8 @@ set -euo pipefail
 
 SOURCE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEST_DIR="${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}"
-STAMP="$(date +%Y%m%d-%H%M)"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+BACKUP_DIR="$(dirname "$DEST_DIR")/skills-backup"
 
 if [ "$#" -gt 0 ]; then
     SKILLS=("$@")
@@ -20,6 +22,14 @@ else
 fi
 
 echo "Preflight:"
+for s in "${SKILLS[@]}"; do
+    case "$s" in
+        ""|[-_]*|*[!A-Za-z0-9_-]*)
+            echo "  Not a skill folder name: $s" >&2
+            echo "  Nothing was copied. Use the folder names listed in README.md." >&2
+            exit 1 ;;
+    esac
+done
 missing=()
 for s in "${SKILLS[@]}"; do
     if [ ! -f "$SOURCE_DIR/$s/SKILL.md" ]; then
@@ -52,15 +62,21 @@ for s in "${SKILLS[@]}"; do
     from="$SOURCE_DIR/$s"
     to="$DEST_DIR/$s"
     if [ -d "$to" ]; then
-        cp -R "$to" "$to.bak-$STAMP"
+        mkdir -p "$BACKUP_DIR"
+        backup="$BACKUP_DIR/$s.bak-$STAMP"
+        if [ -e "$backup" ]; then
+            echo "  ERROR: $backup already exists; leaving existing install untouched." >&2
+            exit 1
+        fi
+        cp -R "$to" "$backup"
         # Gate the removal on the backup existing, so a failed archive never
         # deletes an existing install without a copy to fall back on.
-        if [ ! -d "$to.bak-$STAMP" ]; then
+        if [ ! -d "$backup" ]; then
             echo "  ERROR: backup of $s failed; leaving existing install untouched." >&2
             exit 1
         fi
         rm -rf "$to"
-        echo "  archived existing $s -> $s.bak-$STAMP"
+        echo "  archived existing $s -> $backup"
     fi
     cp -R "$from" "$to"
     echo "  installed $s"
