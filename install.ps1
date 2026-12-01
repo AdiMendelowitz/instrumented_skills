@@ -1,6 +1,7 @@
 # instrumented_skills install script (Windows / PowerShell)
 # Run from the root of this repo (or point -Source at it). Copies each selected skill
-# folder to %USERPROFILE%\.claude\skills\<name>, archiving whatever it replaces first.
+# folder to %USERPROFILE%\.claude\skills\<name>, archiving whatever it replaces first
+# under %USERPROFILE%\.claude\skills-backup, outside the folder Claude Code loads skills from.
 #
 # Usage:
 #   .\install.ps1                                   # installs all six skills
@@ -17,9 +18,16 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$stamp = Get-Date -Format "yyyyMMdd-HHmm"
+$stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+$BackupRoot = Join-Path (Split-Path $Destination -Parent) "skills-backup"
 
 Write-Host "Preflight:"
+$badNames = @($Skills | Where-Object { $_ -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$' })
+if ($badNames.Count -gt 0) {
+    Write-Host "  Not a skill folder name: $($badNames -join ', ')" -ForegroundColor Red
+    Write-Host "  Nothing was copied. Use the folder names listed in README.md."
+    exit 1
+}
 $missing = @($Skills | Where-Object { -not (Test-Path (Join-Path $Source "$_\SKILL.md")) })
 if ($missing.Count -gt 0) {
     Write-Host "  Missing SKILL.md for: $($missing -join ', ')" -ForegroundColor Red
@@ -46,7 +54,12 @@ foreach ($skill in $Skills) {
     $from = Join-Path $Source $skill
     $to = Join-Path $Destination $skill
     if (Test-Path $to) {
-        $backup = "$to.bak-$stamp"
+        New-Item -ItemType Directory -Force -Path $BackupRoot | Out-Null
+        $backup = Join-Path $BackupRoot "$skill.bak-$stamp"
+        if (Test-Path $backup) {
+            Write-Host "  ERROR: $backup already exists; leaving existing install untouched." -ForegroundColor Red
+            exit 1
+        }
         Copy-Item $to $backup -Recurse -Force
         # Gate the removal on the backup existing, so a failed archive never
         # deletes an existing install without a copy to fall back on.
@@ -55,7 +68,7 @@ foreach ($skill in $Skills) {
             exit 1
         }
         Remove-Item $to -Recurse -Force
-        Write-Host "  archived existing $skill -> $skill.bak-$stamp"
+        Write-Host "  archived existing $skill -> $backup"
     }
     Copy-Item $from $to -Recurse -Force
     Write-Host "  installed $skill"
