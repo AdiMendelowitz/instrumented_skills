@@ -10,7 +10,7 @@ rules.
 
 | | |
 |---|---|
-| Protocol | v3.4, eight labelled sections, pipe-delimited fields, no prose |
+| Protocol | v3.5, eight labelled sections, pipe-delimited fields, no prose |
 | Run it with | `/handoff [next objective]` |
 | Toolkit | `tools/measure_savings.py` (lint, state check, compare) and `tools/session_watch.py` (optional session-length hook) |
 | Tests | 55, run with `python -m pytest -q` in `tools/` |

@@ -13,7 +13,7 @@ without any model call.
 
 | | |
 |---|---|
-| Protocol | v1.11 |
+| Protocol | v1.13 |
 | Run it with | `/retrospective run <slug>` (also `log`, `actions` and `lite`) |
 | Modes | LOG, RUN (tiers T1, T2 and T3), ACTIONS, LITE |
 | Capture | by hand, or automatic through `scripts/retro_capture.py` (regex, standard library only) |

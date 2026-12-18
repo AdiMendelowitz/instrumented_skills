@@ -4,7 +4,7 @@ description: "Closes a working session: adversarial retrospective, critique to c
 allowed-tools: Read, Write, Glob, Grep, Task, Bash
 ---
 
-PROTOCOL: close-session v1.14
+PROTOCOL: close-session v1.18
 SLUG: the project or piece of work this session was about; take it from what the user names, or
 from the working directory's own name, or from the piece of work under discussion if the
 session scoped to one bounded thing rather than the whole project (`<project>-<topic>`). If none
@@ -125,6 +125,75 @@ found it.
 Patch SEV1 and SEV2 into the retro document per critique's own P5. Promotion over any canonical
 copy still needs the user's go-ahead, no exception for a same-session patch.
 
+## Cleanup sweep (before the handoff)
+
+The standing rule: in every folder
+Claude works in, make no copy that is not needed and remove copies, backups and candidates once
+they are redundant. This sweep is how the rule runs routinely. It proposes, and Claude deletes
+nothing unasked.
+
+1. Scope: the folders this session wrote to, the notes root's `prepared/` folder, and in a
+   project thread the project's shared files folder; with no folder connected, the shared files
+   folder alone, or `cleanup: not run (no folder)` when there is none. At most two listing
+   calls and 40 candidates in the batch; a folder too large to list in time is named as
+   unswept, and candidates past the cap are a count in the OPEN line. Files written later in
+   this run are out of scope.
+2. Candidates: backup and copy names (`*.bak*`, `*.orig`, `*.superseded`, `* - Copy*`,
+   `<stem>.v<N>.<ext>`), files inside superseded candidate folders, and regenerable caches
+   (`__pycache__`, `.pytest_cache`, `.pytest-tmp`).
+3. A candidate is listed only under one class, and the deletion command is its only validator.
+   **git-held**: the command checks that the blob id from `git hash-object` appears in
+   `git rev-list --objects --all` for its repository, records that id in its log, and skips the file
+   otherwise. **superseded**: a candidate or patched copy that Claude wrote, whose later version
+   landed at the destination; the line records that version's path and md5, and the command
+   skips the file unless that md5 still matches. A copy of a file the user wrote needs git-held.
+   **superseded skill release**: an older release of a skill that the account copy has replaced. **cache**.
+   Anything else is kept and not listed.
+4. Never listed: eval results and their workspaces, archive and retired-backup folders (`backups\retired-*`, `backups\copy-scripts-archive`), third-party
+   skill data, the only copy of a state no repository holds, the newest backup of a control file
+   until the release carrying its edit has landed, and anything under `.claude`, which changes
+   only through a release.
+5. Write the batch to `<notes-root>/prepared/cleanup.md`, overwriting any earlier batch: one
+   line per file with its class and evidence, and the same rows to
+   `<notes-root>/prepared/cleanup-plan.tsv`, or `cleanup-plan-<n>.tsv` per repository root
+   (header `class`, `path`, `evidence`; class `git-held`, `superseded` (a superseded skill release
+   included) or `cache`; paths relative to the repository root; evidence `md5 <md5> dest <path>`
+   for superseded, empty otherwise; the tool also accepts `duplicate` with `md5 <md5> twin <path>`
+   for a copy of a file that stays). A name holding `$`, a backtick, a colon, a control character,
+   `..`, an 8.3 `~<digit>` part or a part ending in a dot or space, or a path of 240 characters or
+   more, is kept, not listed. The deletion command is this skill's `tools/run-cleanup.ps1` as installed by
+   release, written into `cleanup.md` and handed over as two PowerShell 5.1 lines per repository root,
+   marked untested:
+   `$t = "$env:USERPROFILE\.claude\skills\close-session\tools\run-cleanup.ps1"` and
+   `powershell -NoProfile -ExecutionPolicy Bypass -File $t -Root '<repository root>' -Plan
+   '<plan path>' -PruneUnder '<prepared folder, relative to the root>'`, with Windows paths in
+   single quotes and no trailing backslash, `-PruneUnder` left out for a root that does not hold
+   the prepared folder. A session that cannot see the Windows paths (Cowork, claude.ai) writes
+   them from the user's folder mapping or asks for them once. The script is the only validator:
+   it re-checks each class at run time and fails closed, skips `cleanup.md`, anything under
+   `.git`, `.claude`, `backups\retired-*` or `backups\copy-scripts-archive`, tracked files and
+   paths through a reparse point (a OneDrive placeholder included, so a batch there is run from a
+   local copy), removes file by file, removes a candidate folder only once it
+   is empty, appends to one log beside the plan, and ends by printing `listed`, `removed`,
+   `skipped`, `absent` and `remaining` with `ABSENT` when every listed path was already gone
+   (on a first run, a sign of a wrong root or plan), `NOOP` when nothing was removed and not every path was absent, `PASS`
+   when listed equals removed plus skipped plus absent and remaining is 0, else `FAIL`, where
+   `remaining` counts removed or failed paths that still exist. Its Windows fixture is
+   `tools/test-run-cleanup.ps1 -Work <new folder>`. Files in
+   a project's shared files folder, which the user's shell cannot reach, go in a separate section
+   that the command leaves out. Only the superseded and cache classes qualify there, never
+   git-held. After the user's yes to the batch, the session that receives it removes each one
+   itself: for superseded it first re-reads the recorded md5 at the destination and keeps the
+   file on any mismatch or when the destination cannot be read, then it reports the same counts.
+6. The handoff carries one OPEN line: the batch path, files listed of files checked, the
+   count past the cap, the listed files' total bytes, and the previous batch's printed counts when the user
+   pasted them. Phase 4 adds the start line `CLEANUP: yes`, default no; on yes the next session
+   hands over the command from the batch file as written and removes the files in the
+   shared-folder section under item 5's check.
+7. Nothing listed: the OPEN line reads `cleanup: none (<n> checked, <k> kept without evidence,
+   <u> unswept)`, and the batch file, plan files and start line are not written.
+
+
 ## Phase 3: Independent verification pass, writes the handoff
 
 Self-review reliably misses errors the reviewer itself introduced. So this phase runs at every
@@ -189,7 +258,10 @@ pointing back at it:
    item naming the file or command it touches. This is what the *next* session prints at the
    end of its own work, not what you print today; see Close below for today's own output.
 7. Near the top of the prompt, under `START LINES:`, list every decision the next session needs
-   from the user at start (an approval, a ruling, an option), each as the exact sentence the
+   from the user at start (an approval, a ruling, an option, and each R6 proposed diff of
+   the Phase 1 retro as `APPLY <action id>: yes`, default no, with the path and heading of
+   the retro document that holds the exact diff, and the Cleanup sweep's `CLEANUP: yes`,
+   default no, with the batch path, when it wrote a batch), each as the exact sentence the
    prompt will match and its default when omitted, or write `START LINES: none`. The start
    message copies these lines.
 
@@ -256,7 +328,7 @@ account copy (via a skill-listing or detail-view call, not assumed from the
 `propose_skills` card alone), the source copy on disk, and the global `.claude`
 replica, and confirm all three show the same PROTOCOL version.
 
-## Destinations (DESTINATIONS v1; full text inline, since the account copy ships without `../DESTINATIONS.md`)
+## Destinations (DESTINATIONS v2; full text inline, since the account copy ships without `../DESTINATIONS.md`)
 
 1. Resolve the write target from the project CLAUDE.md section "Where internal files live"
    (in Cowork, stage the project's CLAUDE.md to read it). If absent: notes root is
@@ -272,10 +344,13 @@ replica, and confirm all three show the same PROTOCOL version.
 3. Documents: retro to `<notes-root>/retros/`, handoff to `<notes-root>/handoffs/`, session
    prompt to `<notes-root>/prompts/`, filename per the project table, else the skill's own
    default. A copy under `.claude/` is byte-identical or absent (on Cowork, absent, per rule
-   2). A critique patch stays beside its target.
+   2). A critique patch stays beside its target, or in `<notes-root>/prepared/` when the
+   target sits in a git working tree outside the notes root.
 4. Delivery to a connected folder: write under `/mnt/user-data/outputs/`, commit with
    `device_commit_files` (`stagedPath` plus the exact `devicePath`), then re-stage and compare
    md5. Never `SendUserFile` while any folder is connected. `written: true` is not evidence.
+   The bridge never writes under `.github/workflows/` or stages deeper than seven folders,
+   and each commit uses a container file name not used before in the session.
 5. No folder connected: write to the attached Project's docs as `claude/<same basename>`.
    With a folder connected, the device copy is the original and the Project doc a mirror.
 6. Shell down (`no Plan9 drive shares mounted`): reads via `device_stage_files`, counts from

@@ -9,10 +9,10 @@ in a step-numbered shape that a session with no memory of this one can execute.
 
 | | |
 |---|---|
-| Protocol | v1.14, phases 1 to 4, one shared cap of two convergence rounds |
+| Protocol | v1.18, phases 1 to 4, one shared cap of two convergence rounds |
 | Run it with | `/close-session` |
 | Works with | `retrospective`, `critique` and `handoff`; where one is missing, that phase runs inline at reduced quality and the close says so |
-| Toolkit | none of its own; the handoff checks use `handoff/tools/measure_savings.py`, so install `handoff` for them |
+| Toolkit | `tools/run-cleanup.ps1` and its fixture test `tools/test-run-cleanup.ps1` (Windows PowerShell 5.1) for the cleanup sweep; the handoff checks use `handoff/tools/measure_savings.py`, so install `handoff` for them |
 | Writes | the retro, the patched retro, the handoff and the session-start prompt, to `retros/`, `handoffs/` and `prompts/` in your notes folder |
 
 ## Quick start
