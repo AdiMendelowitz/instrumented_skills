@@ -12,7 +12,7 @@ unapplied patch is carried forward as still present.
 
 | | |
 |---|---|
-| Protocol | v2.10, eight stages (P0 to P7) |
+| Protocol | v2.12, eight stages (P0 to P7) |
 | Run it with | `/critique <file> [purpose]` |
 | Lenses | 5 always on (purpose, evidence, falsification, pre-mortem, red team) plus one bundle per file type |
 | Depends on | nothing |

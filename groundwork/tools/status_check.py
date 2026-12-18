@@ -219,7 +219,48 @@ def relocate(e, files):
     return ParseError("CHARTER.md", mp[e.line - 1] if 1 <= e.line <= len(mp) else mp[0], e.msg)
 
 # ---------- file parsers ----------
-def approved(it, own):
+STRICT_FROM = date(2026, 12, 14)  # C4: first working day after the legacy decision
+PLACEHOLDERS = {"pending", "awaiting", "waiting", "draft", "tbd", "todo", "name", "approver", "owner", "someone", "n/a"}  # A290 R3
+
+def _shape(v, own, rdate, today):
+    """A290 R2 to R4 on one field value: the reason code, or '' when the value is a valid approval."""
+    b = re.fullmatch(r"APPROVE change (\S+)", v.strip())
+    if b:
+        return "NO_ATTRIBUTION" if b[1] == own else "WRONG_ID"  # C1
+    q = re.match(r'"APPROVE change ([^"]*)"', v)
+    if q and q[1] != own:
+        return "WRONG_ID"
+    m = re.fullmatch(r'"APPROVE change ' + re.escape(own) + r'" \(([^,()]*),\s*(' + ISO + r')[^\n]*\)\s*', v)
+    if not m:
+        return "SHAPE"  # C3
+    nm = m[1].strip()
+    if not nm[:1].isalpha():
+        return "NO_ATTRIBUTION"
+    if PLACEHOLDERS & set(re.findall(r"n/a|[a-z]+", nm.lower())):
+        return "PLACEHOLDER"
+    ad = sdate(m[2])
+    if ad is None:
+        return "SHAPE"
+    if today and ad > today:
+        return "DATE_FUTURE"
+    if rdate and ad < rdate:
+        return "STALE"
+    return ""
+
+def _strict(it, own, rdate=None, today=None):
+    """A290 R1: only the keys approval and confirmation are read. Returns (ok, reason code); no code when the record carries no APPROVE text."""
+    vals = [v for k, v in it.items() if k in ("approval", "confirmation") and isinstance(v, str)]
+    if not any("APPROVE change" in v for v in vals):
+        return False, ("FIELD" if any(isinstance(v, str) and "APPROVE change" in v for v in it.values()) else "")
+    first = ""
+    for v in vals:
+        code = _shape(v.lstrip(), own, rdate, today)
+        if not code:
+            return True, ""
+        first = first or (code if "APPROVE change" in v else "")
+    return False, first
+
+def _legacy_approved(it, own):  # master e126540a approved(), copied unchanged (C4)
     """R1: a field whose key starts with approval or confirmation holds the quoted token for the record's own id, or equals the bare sentence."""
     for k, v in it.items():
         if not isinstance(v, str) or not k.startswith(("approval", "confirmation")):
@@ -229,11 +270,18 @@ def approved(it, own):
             return True
     return False
 
+def approved(it, own, rdate=None, today=None, strict_from=STRICT_FROM):
+    """C4: records dated before strict_from, or with no date, use the master matcher; the rest use R1 to R6. Returns (ok, reason code)."""
+    if rdate is None or rdate < strict_from:
+        ok = _legacy_approved(it, own)
+        return ok, ("" if ok or not any(isinstance(v, str) and "APPROVE change" in v for v in it.values()) else "LEGACY")
+    return _strict(it, own, rdate, today)
+
 def cr_key(c):
     """R2: (date, number, letter, suffix kind, suffix number, position in file)."""
     return (c["date"] or date.min, c["n"], c["letter"], c["kind"], c["sn"], c["i"])
 
-def parse_plan(text):
+def parse_plan(text, today=None, strict_from=STRICT_FROM):
     F = "PLAN.md"
     ms, crs = [], []
     for it in items(fenced(section(text, r"^milestones"))):
@@ -260,10 +308,24 @@ def parse_plan(text):
         if not pairs and len(ids) == 1 and len(dts) == 1:
             pairs = [(ids[0], dts[0])]
         pairs = [(a, pdate(b, F, it["_ln"].get("new_baseline", it["_line"]))) for a, b in pairs]
+        rd = pdate(it.get("date"), F, it["_ln"].get("date", it["_line"]))
+        ok, why = approved(it, it["id"], rd, today, strict_from)
+        lab = "legacy (no date)" if rd is None else ("legacy" if rd < strict_from else "")
+        would = ""
+        if lab and ok:
+            s_ok, s_why = _strict(it, it["id"], rd, today)
+            would = "" if s_ok else (s_why or "UNKNOWN")
         g = CR_ID.match(it["id"])
-        crs.append(dict(id=it["id"], date=pdate(it.get("date"), F, it["_ln"].get("date", it["_line"])), pairs=pairs,
-                        ok=approved(it, it["id"]), n=int(g[1]) if g else 0, letter=(g[2] if g else "") or "",
+        crs.append(dict(id=it["id"], date=rd, pairs=pairs,
+                        ok=ok, why=why, legacy=lab, would=would, n=int(g[1]) if g else 0, letter=(g[2] if g else "") or "",
                         kind=(g[3] if g else "") or "", sn=int(g[4]) if g and g[4] else 0, i=i))
+    seen = set()  # A290 R5: the first approved record of an id counts
+    for c in crs:
+        if c["ok"] and not c["legacy"]:  # C4: legacy verdicts stay the master's
+            if c["id"] in seen:
+                c["ok"], c["why"] = False, "DUPLICATE"
+            else:
+                seen.add(c["id"])
     hd = re.search(r"(?m)^date_baselined:\s*(.*)$", text)
     tol = " ".join(t for _, t in section(text, r"^tolerance"))
     m = re.search(r"(\d+)\s*(?:%|per cent|percent)\s+of M\s+or\s+(\w+)\s+working days", tol, re.I)
@@ -392,7 +454,7 @@ def evaluate(files, today, week=None):
 def _evaluate(files, today, week=None):
     plan, raid, dec, st = files.get("PLAN.md"), files.get("RAID.md"), files.get("DECISIONS.md"), files.get("STATUS.md")
     wk = week or (week_from(plan) if plan else None) or "mon-fri"
-    ms, crs, hdr, (tpct, tdays) = parse_plan(plan) if plan else ([], [], None, (0.2, 5))
+    ms, crs, hdr, (tpct, tdays) = parse_plan(plan, today) if plan else ([], [], None, (0.2, 5))
     byid = {m["id"]: m for m in ms}
     eff = {m["id"]: m["base"] for m in ms}
     appr = sorted((c for c in crs if c["ok"]), key=cr_key)
@@ -667,6 +729,14 @@ def check_mode(project, today, week, as_json):
         print("\n".join(render(r)))
         if r["checks"]:
             print("\n" + "\n".join(r["checks"]))
+        if files.get("PLAN.md"):  # A290 R6: text report only
+            cl = parse_plan(files["PLAN.md"], today)[1]
+            bad = [c for c in cl if c["why"]]
+            lg = [c for c in cl if c["legacy"]]
+            wf = [c for c in lg if c["would"]]
+            print("\n" + "\n".join([f"approval rejected: {c['id']} {c['why']}" for c in bad]
+                                    + [f"legacy: {c['id']} would fail {c['would']}" for c in wf]
+                                    + [f"approvals: {sum(c['ok'] for c in cl)} accepted, {len(bad)} rejected ({len(lg)} under legacy rules, {len(wf)} of them would fail the new rules)"]))
         print("\nDIFF" + ("" if d else ": none"))
         print("\n".join(d))
     return 2 if d or r["checks"] else 0
@@ -863,7 +933,7 @@ def crs(*recs):
 
 D_RAID = "| id | type | statement | trigger or test | response | review date | expiry date | need-by date | status |\n|---|---|---|---|---|---|---|---|---|\n| D1 | D | export | none | chase | 2026-12-01 | n/a | {} | OPEN |\n"
 A_RAID = "| id | type | statement | trigger or test | response | review date | expiry date | need-by date | status |\n|---|---|---|---|---|---|---|---|---|\n| A1 | A | assumed | test | resp | 2026-12-01 | {} | n/a | OPEN |\n| R9 | R | risk | test | resp | 2026-12-01 | 2026-01-01 | n/a | OPEN |\n"
-CR = "- id: CR-01\n  date: 2026-09-25\n  milestone: M2\n  old_baseline: 2026-10-02\n  new_baseline: 2026-10-06\n  approval_sentence: APPROVE change CR-01\n"
+CR = "- id: CR-01\n  date: 2026-09-25\n  milestone: M2\n  old_baseline: 2026-10-02\n  new_baseline: 2026-10-06\n  approval: \"APPROVE change CR-01\" (Sam, 2026-09-25)\n"
 CASES = [  # name, fixture, today, expected levels
     ("t2 mid-project: grey decisions and outcome, overall grey", "governed-t2", "2026-09-28", "green green grey grey grey"),
     ("t2 after M2 target: LATE red, risk amber, overall red", "governed-t2", "2026-10-05", "red amber grey grey red"),
@@ -981,7 +1051,7 @@ def selftest(root, tpl_path=TPL, nested=False):
 
     # ---- R1: change-record approval ----
     def approved_of(*recs):
-        return [c["ok"] for c in parse_plan(crs(*recs)(fx("governed-t2"))["PLAN.md"])[1]]
+        return [c["ok"] for c in parse_plan(crs(*recs)(fx("governed-t2"))["PLAN.md"], strict_from=date.min)[1]]
     NEG = [("awaiting sentence", cr("CR-03", approval="awaiting APPROVE change CR-03")),
            ("quoted awaiting sentence", cr("CR-03", approval='"awaiting APPROVE change CR-03"')),
            ("not yet approved", cr("CR-03", approval="not yet approved")),
@@ -993,18 +1063,65 @@ def selftest(root, tpl_path=TPL, nested=False):
     for nm, rec in NEG:
         attempt(f"R1 unapproved: {nm}", lambda: ((o := approved_of(rec)) == [False], f"got {o}"))
     POS = [("live: quoted token with attribution", cr("CR-02", approval='"APPROVE change CR-02" (Adi, 2026-10-25, whole turn)')),
-           ("live: prose approval, quoted confirmation", cr("CR-06", approval="Decision 1, CR-06 as amended. I approve CR-06", confirmation='"APPROVE change CR-06" (Adi, 2026-11-09 09:09, whole turn)')),
-           ("bare sentence as the whole value", cr("CR-01", approval="APPROVE change CR-01")),
-           ("approval_sentence alias", cr("CR-01", approval_sentence="APPROVE change CR-01")),
-           ("CR-12 with its own token", cr("CR-12", approval='"APPROVE change CR-12"'))]
+           ("live: prose approval, quoted confirmation", cr("CR-06", approval="Decision 1, CR-06 as amended. I approve CR-06", confirmation='"APPROVE change CR-06" (Sam, 2026-11-09 09:09, whole turn)'))]
     for nm, rec in POS:
         attempt(f"R1 approved: {nm}", lambda: ((o := approved_of(rec)) == [True], f"got {o}"))
+
+    # ---- A290: approval matcher R1 to R6 ----
+    def why_of(*recs, today=None):
+        return [(c["ok"], c["why"]) for c in parse_plan(crs(*recs)(fx("governed-t2"))["PLAN.md"], today, strict_from=date.min)[1]]
+    CF = {}
+    def tally(g, ok):
+        CF.setdefault(g, [0, 0])[0 if ok else 1] += 1
+    def run(g, nm, recs, want, today=None):
+        def f():
+            o = why_of(*recs, today=today)
+            tally(g, o[0][0])
+            return o == want, f"got {o}"
+        attempt(nm, f)
+    try:  # the existing groups are tallied only; their own cases are the R1 loops above
+        for nm, rec in NEG:
+            tally("existing negatives", approved_of(rec)[0])
+        for nm, rec in POS:
+            tally("existing positives", approved_of(rec)[0])
+    except AssertionError:  # nested self-test with absent fixtures
+        pass
+    FLIP = [("bare sentence as the whole value (C1)", cr("CR-01", approval="APPROVE change CR-01"), "NO_ATTRIBUTION"),
+            ("approval_sentence alias (C2)", cr("CR-01", approval_sentence="APPROVE change CR-01"), "FIELD"),
+            ("CR-12 quoted token alone (C3)", cr("CR-12", approval='"APPROVE change CR-12"'), "SHAPE")]
+    for nm, rec, code in FLIP:
+        run("flipped", f"A290 flipped: {nm} -> {code}", [rec], [(False, code)])
+    HELD = ['APPROVE change CR-13 (pending)', 'APPROVE change CR-13 (awaiting Sam, 2026-12-01)', 'APPROVE change CR-13 (waiting on Sam, 2026-12-01)', 'APPROVE change CR-13 (Sam pending, 2026-12-01)', 'APPROVE change CR-13 (draft)']
+    for v in HELD:
+        run("held", f"A290 held case 2026-11-30: {v}", [cr("CR-13", approval=v)], [(False, "SHAPE")])
+    GOOD = '"APPROVE change CR-03" (Sam, 2026-10-25)'
+    SYN = [("stale approval dated before its record", [cr("CR-03", dt="2026-10-10", approval='"APPROVE change CR-03" (Sam, 2026-10-01)')], [(False, "STALE")]),
+           ("duplicate id: the later record is rejected", [cr("CR-03", approval=GOOD), cr("CR-03", approval=GOOD)], [(True, ""), (False, "DUPLICATE")]),
+           ("approval line quoted inside what_changed, approval pending", [cr("CR-03", what_changed=GOOD, approval="pending")], [(False, "FIELD")]),
+           ("quoted token followed by (see example)", [cr("CR-03", approval='"APPROVE change CR-03" (see example)')], [(False, "SHAPE")])]
+    for nm, recs, want in SYN:
+        run("synthetic", f"A290 synthetic: {nm}", recs, want)
+    for w in sorted(PLACEHOLDERS):
+        run("generated", f"A290 generated: placeholder {w!r} in the name slot", [cr("CR-03", approval=f'"APPROVE change CR-03" ({w.title()}, 2026-10-25)')], [(False, "PLACEHOLDER")])
+    run("generated", "A290 generated: future date with today set is rejected", [cr("CR-03", approval='"APPROVE change CR-03" (Sam, 2026-12-02)')], [(False, "DATE_FUTURE")], date(2026, 12, 1))
+    def leg(nm, rec, ok, why, lab, would):
+        def f():
+            c = parse_plan(crs(rec)(fx("governed-t2"))["PLAN.md"])[1][0]
+            tally("legacy", c["ok"])
+            got = (c["ok"], c["why"], c["legacy"], c["would"])
+            return got == (ok, why, lab, would), f"got {got}"
+        attempt(nm, f)
+    S = "APPROVE change CR-01"
+    leg("C4 legacy: bare approval_sentence dated 2026-11-30 is accepted and would fail FIELD", cr("CR-01", dt="2026-11-30", approval_sentence=S), True, "", "legacy", "FIELD")
+    leg("C4 strict: same record dated 2026-12-14 is rejected as FIELD", cr("CR-01", dt="2026-12-14", approval_sentence=S), False, "FIELD", "", "")
+    leg("C4 legacy (no date): bare sentence is accepted", cr("CR-01", approval=S).replace("  date: 2026-09-25\n", ""), True, "", "legacy (no date)", "NO_ATTRIBUTION")
+    print("A290 confusion table (accepted/rejected):", "; ".join(f"{g} {a}/{r}" for g, (a, r) in CF.items()) + ("" if HELD else "; held SKIPPED"))
 
     # ---- R2: id grammar and ordering ----
     def last_cr(*recs):
         r = ev("governed-t2", "2026-09-28", [crs(*recs)])
         return r["last_change_record"], r["next_milestone"]["baseline_date"]
-    A = lambda i, new, **k: cr(i, new=new, approval=f'"APPROVE change {i}"', **k)
+    A = lambda i, new, **k: cr(i, new=new, approval=f'"APPROVE change {i}" (Sam, 2026-09-25)', **k)
     attempt("R2 CR-15b-A1 listed first is ordered after CR-15b (baseline of the later one wins)",
             lambda: ((o := last_cr(A("CR-15b-A1", "2026-10-08"), A("CR-15b", "2026-10-06"))) == ("CR-15b-A1", "2026-10-08"), f"got {o}"))
     attempt("R2 CR-14b is parsed and wins over CR-14 listed after it",

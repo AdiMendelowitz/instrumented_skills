@@ -5,7 +5,7 @@ argument-hint: [next-objective]
 allowed-tools: Read Write Glob Bash(wc *)
 ---
 
-PROTOCOL: handoff v3.4
+PROTOCOL: handoff v3.5
 OBJECTIVE: $ARGUMENTS
 
 Write a state snapshot for the next conversation. This is a resumption artifact, not a
@@ -22,7 +22,7 @@ this into a measured figure against your own real snapshots, and replace this se
 with the result once you have one.
 
 ```
-HANDOFF v3.4 | <date> | supersedes: <prior handoff id or none> | session-length: <short|long>
+HANDOFF v3.5 | <date> | supersedes: <prior handoff id or none> | session-length: <short|long>
 OBJ: <next objective, one line>
 STATE            <=8 lines, paths first, then installs, then running processes
   <path> | v<x> | <n>L <n>B | <purpose, 6 words max>
@@ -98,7 +98,7 @@ FIRST            1 line
 - Close with at most 3 items the user has not raised, ranked, one line each with the
   cost of acting on it.
 
-## Destinations (DESTINATIONS v1; full text inline, since the account copy ships as SKILL.md only and has no `../DESTINATIONS.md`)
+## Destinations (DESTINATIONS v2; full text inline, since the account copy ships as SKILL.md only and has no `../DESTINATIONS.md`)
 
 1. Resolve the write target from the project CLAUDE.md section "Where internal files live"
    (in Cowork, stage the project's CLAUDE.md to read it). If absent: notes root is
@@ -114,10 +114,13 @@ FIRST            1 line
 3. Documents: retro to `<notes-root>/retros/`, handoff to `<notes-root>/handoffs/`, session
    prompt to `<notes-root>/prompts/`, filename per the project table, else the skill's own
    default. A copy under `.claude/` is byte-identical or absent (on Cowork, absent, per rule
-   2). A critique patch stays beside its target.
+   2). A critique patch stays beside its target, or in `<notes-root>/prepared/` when the
+   target sits in a git working tree outside the notes root.
 4. Delivery to a connected folder: write under `/mnt/user-data/outputs/`, commit with
    `device_commit_files` (`stagedPath` plus the exact `devicePath`), then re-stage and compare
    md5. Never `SendUserFile` while any folder is connected. `written: true` is not evidence.
+   The bridge never writes under `.github/workflows/` or stages deeper than seven folders,
+   and each commit uses a container file name not used before in the session.
 5. No folder connected: write to the attached Project's docs as `claude/<same basename>`.
    With a folder connected, the device copy is the original and the Project doc a mirror.
 6. Shell down (`no Plan9 drive shares mounted`): reads via `device_stage_files`, counts from

@@ -13,7 +13,7 @@ installed.
 
 | | |
 |---|---|
-| Protocol | v0.9.2-draft |
+| Protocol | v0.9.4-draft |
 | Run it with | `/groundwork` and a request, such as "audit this project" or "plan the next milestone" |
 | Modes | 7: `init`, `audit`, `retrofit`, `plan`, `status`, `portfolio`, `close` |
 | SKILL.md | under 24,000 bytes, checked by `tools/lint_skill.py` |
