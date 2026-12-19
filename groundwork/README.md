@@ -17,7 +17,7 @@ installed.
 | Run it with | `/groundwork` and a request, such as "audit this project" or "plan the next milestone" |
 | Modes | 7: `init`, `audit`, `retrofit`, `plan`, `status`, `portfolio`, `close` |
 | SKILL.md | under 24,000 bytes, checked by `tools/lint_skill.py` |
-| Tool self-tests | `lint_skill.py` 8, `load_bytes.py` 5, `status_check.py` 110, or 109 and 1 skipped where the account cannot create symlinks; run each from the repository root as `python groundwork/tools/<tool> --selftest` |
+| Tool self-tests | `lint_skill.py` 8, `load_bytes.py` 5, `status_check.py` 134, or 133 and 1 skipped where the account cannot create symlinks; run each from the repository root as `python groundwork/tools/<tool> --selftest` |
 | Eval cases | 33 in `evals/evals.json`, with 21 fixtures and 23 trigger cases |
 | Depends on | nothing outside its own folder; Python 3.10 or later for the tools |
 

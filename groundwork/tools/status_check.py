@@ -219,11 +219,11 @@ def relocate(e, files):
     return ParseError("CHARTER.md", mp[e.line - 1] if 1 <= e.line <= len(mp) else mp[0], e.msg)
 
 # ---------- file parsers ----------
-STRICT_FROM = date(2026, 12, 14)  # C4: first working day after the legacy decision
-PLACEHOLDERS = {"pending", "awaiting", "waiting", "draft", "tbd", "todo", "name", "approver", "owner", "someone", "n/a"}  # A290 R3
+STRICT_FROM = date(2026, 12, 14)  # strict rules apply to records dated from here; earlier ones keep the 0.9.3 matcher
+PLACEHOLDERS = {"pending", "awaiting", "waiting", "draft", "tbd", "todo", "name", "approver", "owner", "someone", "n/a"}  # strict rule R3
 
 def _shape(v, own, rdate, today):
-    """A290 R2 to R4 on one field value: the reason code, or '' when the value is a valid approval."""
+    """Strict rules R2 to R4 on one field value: the reason code, or '' when the value is a valid approval."""
     b = re.fullmatch(r"APPROVE change (\S+)", v.strip())
     if b:
         return "NO_ATTRIBUTION" if b[1] == own else "WRONG_ID"  # C1
@@ -248,7 +248,7 @@ def _shape(v, own, rdate, today):
     return ""
 
 def _strict(it, own, rdate=None, today=None):
-    """A290 R1: only the keys approval and confirmation are read. Returns (ok, reason code); no code when the record carries no APPROVE text."""
+    """Strict rule R1: only the keys approval and confirmation are read. Returns (ok, reason code); no code when the record carries no APPROVE text."""
     vals = [v for k, v in it.items() if k in ("approval", "confirmation") and isinstance(v, str)]
     if not any("APPROVE change" in v for v in vals):
         return False, ("FIELD" if any(isinstance(v, str) and "APPROVE change" in v for v in it.values()) else "")
@@ -260,7 +260,7 @@ def _strict(it, own, rdate=None, today=None):
         first = first or (code if "APPROVE change" in v else "")
     return False, first
 
-def _legacy_approved(it, own):  # master e126540a approved(), copied unchanged (C4)
+def _legacy_approved(it, own):  # the 0.9.3 matcher, copied unchanged
     """R1: a field whose key starts with approval or confirmation holds the quoted token for the record's own id, or equals the bare sentence."""
     for k, v in it.items():
         if not isinstance(v, str) or not k.startswith(("approval", "confirmation")):
@@ -271,7 +271,7 @@ def _legacy_approved(it, own):  # master e126540a approved(), copied unchanged (
     return False
 
 def approved(it, own, rdate=None, today=None, strict_from=STRICT_FROM):
-    """C4: records dated before strict_from, or with no date, use the master matcher; the rest use R1 to R6. Returns (ok, reason code)."""
+    """Records dated before strict_from, or with no date, use the 0.9.3 matcher; the rest use R1 to R6. Returns (ok, reason code)."""
     if rdate is None or rdate < strict_from:
         ok = _legacy_approved(it, own)
         return ok, ("" if ok or not any(isinstance(v, str) and "APPROVE change" in v for v in it.values()) else "LEGACY")
@@ -319,9 +319,9 @@ def parse_plan(text, today=None, strict_from=STRICT_FROM):
         crs.append(dict(id=it["id"], date=rd, pairs=pairs,
                         ok=ok, why=why, legacy=lab, would=would, n=int(g[1]) if g else 0, letter=(g[2] if g else "") or "",
                         kind=(g[3] if g else "") or "", sn=int(g[4]) if g and g[4] else 0, i=i))
-    seen = set()  # A290 R5: the first approved record of an id counts
+    seen = set()  # strict rule R5: the first approved record of an id counts
     for c in crs:
-        if c["ok"] and not c["legacy"]:  # C4: legacy verdicts stay the master's
+        if c["ok"] and not c["legacy"]:  # legacy verdicts stay the 0.9.3 matcher's
             if c["id"] in seen:
                 c["ok"], c["why"] = False, "DUPLICATE"
             else:
@@ -729,7 +729,7 @@ def check_mode(project, today, week, as_json):
         print("\n".join(render(r)))
         if r["checks"]:
             print("\n" + "\n".join(r["checks"]))
-        if files.get("PLAN.md"):  # A290 R6: text report only
+        if files.get("PLAN.md"):  # strict rule R6: text report only
             cl = parse_plan(files["PLAN.md"], today)[1]
             bad = [c for c in cl if c["why"]]
             lg = [c for c in cl if c["legacy"]]
@@ -1059,15 +1059,15 @@ def selftest(root, tpl_path=TPL, nested=False):
            ("CR-12 with the CR-1 token", cr("CR-12", approval='"APPROVE change CR-1"')),
            ("CR-1 with the CR-12 token", cr("CR-1", approval='"APPROVE change CR-12"')),
            ("bare sentence with trailing words", cr("CR-03", approval="APPROVE change CR-03 please")),
-           ("unquoted token before other text", cr("CR-03", approval="APPROVE change CR-03 (Adi, 2026-10-25)"))]
+           ("unquoted token before other text", cr("CR-03", approval="APPROVE change CR-03 (Sam, 2026-10-25)"))]
     for nm, rec in NEG:
         attempt(f"R1 unapproved: {nm}", lambda: ((o := approved_of(rec)) == [False], f"got {o}"))
-    POS = [("live: quoted token with attribution", cr("CR-02", approval='"APPROVE change CR-02" (Adi, 2026-10-25, whole turn)')),
+    POS = [("live: quoted token with attribution", cr("CR-02", approval='"APPROVE change CR-02" (Sam, 2026-10-25, whole turn)')),
            ("live: prose approval, quoted confirmation", cr("CR-06", approval="Decision 1, CR-06 as amended. I approve CR-06", confirmation='"APPROVE change CR-06" (Sam, 2026-11-09 09:09, whole turn)'))]
     for nm, rec in POS:
         attempt(f"R1 approved: {nm}", lambda: ((o := approved_of(rec)) == [True], f"got {o}"))
 
-    # ---- A290: approval matcher R1 to R6 ----
+    # ---- strict approval matcher R1 to R6 ----
     def why_of(*recs, today=None):
         return [(c["ok"], c["why"]) for c in parse_plan(crs(*recs)(fx("governed-t2"))["PLAN.md"], today, strict_from=date.min)[1]]
     CF = {}
@@ -1090,20 +1090,20 @@ def selftest(root, tpl_path=TPL, nested=False):
             ("approval_sentence alias (C2)", cr("CR-01", approval_sentence="APPROVE change CR-01"), "FIELD"),
             ("CR-12 quoted token alone (C3)", cr("CR-12", approval='"APPROVE change CR-12"'), "SHAPE")]
     for nm, rec, code in FLIP:
-        run("flipped", f"A290 flipped: {nm} -> {code}", [rec], [(False, code)])
+        run("flipped", f"strict flipped: {nm} -> {code}", [rec], [(False, code)])
     HELD = ['APPROVE change CR-13 (pending)', 'APPROVE change CR-13 (awaiting Sam, 2026-12-01)', 'APPROVE change CR-13 (waiting on Sam, 2026-12-01)', 'APPROVE change CR-13 (Sam pending, 2026-12-01)', 'APPROVE change CR-13 (draft)']
     for v in HELD:
-        run("held", f"A290 held case 2026-11-30: {v}", [cr("CR-13", approval=v)], [(False, "SHAPE")])
+        run("held", f"strict held case 2026-11-30: {v}", [cr("CR-13", approval=v)], [(False, "SHAPE")])
     GOOD = '"APPROVE change CR-03" (Sam, 2026-10-25)'
     SYN = [("stale approval dated before its record", [cr("CR-03", dt="2026-10-10", approval='"APPROVE change CR-03" (Sam, 2026-10-01)')], [(False, "STALE")]),
            ("duplicate id: the later record is rejected", [cr("CR-03", approval=GOOD), cr("CR-03", approval=GOOD)], [(True, ""), (False, "DUPLICATE")]),
            ("approval line quoted inside what_changed, approval pending", [cr("CR-03", what_changed=GOOD, approval="pending")], [(False, "FIELD")]),
            ("quoted token followed by (see example)", [cr("CR-03", approval='"APPROVE change CR-03" (see example)')], [(False, "SHAPE")])]
     for nm, recs, want in SYN:
-        run("synthetic", f"A290 synthetic: {nm}", recs, want)
+        run("synthetic", f"strict synthetic: {nm}", recs, want)
     for w in sorted(PLACEHOLDERS):
-        run("generated", f"A290 generated: placeholder {w!r} in the name slot", [cr("CR-03", approval=f'"APPROVE change CR-03" ({w.title()}, 2026-10-25)')], [(False, "PLACEHOLDER")])
-    run("generated", "A290 generated: future date with today set is rejected", [cr("CR-03", approval='"APPROVE change CR-03" (Sam, 2026-12-02)')], [(False, "DATE_FUTURE")], date(2026, 12, 1))
+        run("generated", f"strict generated: placeholder {w!r} in the name slot", [cr("CR-03", approval=f'"APPROVE change CR-03" ({w.title()}, 2026-10-25)')], [(False, "PLACEHOLDER")])
+    run("generated", "strict generated: future date with today set is rejected", [cr("CR-03", approval='"APPROVE change CR-03" (Sam, 2026-12-02)')], [(False, "DATE_FUTURE")], date(2026, 12, 1))
     def leg(nm, rec, ok, why, lab, would):
         def f():
             c = parse_plan(crs(rec)(fx("governed-t2"))["PLAN.md"])[1][0]
@@ -1112,10 +1112,10 @@ def selftest(root, tpl_path=TPL, nested=False):
             return got == (ok, why, lab, would), f"got {got}"
         attempt(nm, f)
     S = "APPROVE change CR-01"
-    leg("C4 legacy: bare approval_sentence dated 2026-11-30 is accepted and would fail FIELD", cr("CR-01", dt="2026-11-30", approval_sentence=S), True, "", "legacy", "FIELD")
-    leg("C4 strict: same record dated 2026-12-14 is rejected as FIELD", cr("CR-01", dt="2026-12-14", approval_sentence=S), False, "FIELD", "", "")
-    leg("C4 legacy (no date): bare sentence is accepted", cr("CR-01", approval=S).replace("  date: 2026-09-25\n", ""), True, "", "legacy (no date)", "NO_ATTRIBUTION")
-    print("A290 confusion table (accepted/rejected):", "; ".join(f"{g} {a}/{r}" for g, (a, r) in CF.items()) + ("" if HELD else "; held SKIPPED"))
+    leg("cutover legacy: bare approval_sentence dated 2026-11-30 is accepted and would fail FIELD", cr("CR-01", dt="2026-11-30", approval_sentence=S), True, "", "legacy", "FIELD")
+    leg("cutover strict: same record dated 2026-12-14 is rejected as FIELD", cr("CR-01", dt="2026-12-14", approval_sentence=S), False, "FIELD", "", "")
+    leg("cutover legacy (no date): bare sentence is accepted", cr("CR-01", approval=S).replace("  date: 2026-09-25\n", ""), True, "", "legacy (no date)", "NO_ATTRIBUTION")
+    print("strict matcher confusion table (accepted/rejected):", "; ".join(f"{g} {a}/{r}" for g, (a, r) in CF.items()) + ("" if HELD else "; held SKIPPED"))
 
     # ---- R2: id grammar and ordering ----
     def last_cr(*recs):

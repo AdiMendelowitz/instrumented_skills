@@ -83,4 +83,4 @@ _Why: records each approved change to scope, dates or outcome while the baseline
   approval:
 ```
 
-_A baseline date changes only through a record in this block. The `approval` field quotes the exact `APPROVE change <id>` sentence with the record's own full id; a record counts as approved only as `references/milestones-and-timeline.md` section 8 defines._
+_A baseline date changes only through a record in this block. From 2026-12-14 the `approval` (or `confirmation`) field holds `"APPROVE change <id>" (Name, YYYY-MM-DD)` with the record's own full id; records dated earlier keep the earlier rule. A record counts as approved only as `references/milestones-and-timeline.md` section 8 defines._
