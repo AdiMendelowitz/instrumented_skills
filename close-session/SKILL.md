@@ -147,12 +147,12 @@ nothing unasked.
    otherwise. **superseded**: a candidate or patched copy that Claude wrote, whose later version
    landed at the destination; the line records that version's path and md5, and the command
    skips the file unless that md5 still matches. A copy of a file the user wrote needs git-held.
-   **superseded skill release**: an older release of a skill that the account copy has replaced. **cache**.
+   **superseded skill release**: an older release of a skill that a newer installed release has replaced. **cache**.
    Anything else is kept and not listed.
-4. Never listed: eval results and their workspaces, archive and retired-backup folders (`backups\retired-*`, `backups\copy-scripts-archive`), third-party
+4. Never listed: eval results and their workspaces, your own archive and retired-backup folders, third-party
    skill data, the only copy of a state no repository holds, the newest backup of a control file
    until the release carrying its edit has landed, and anything under `.claude`, which changes
-   only through a release.
+   only through your own install or release process.
 5. Write the batch to `<notes-root>/prepared/cleanup.md`, overwriting any earlier batch: one
    line per file with its class and evidence, and the same rows to
    `<notes-root>/prepared/cleanup-plan.tsv`, or `cleanup-plan-<n>.tsv` per repository root
@@ -162,13 +162,14 @@ nothing unasked.
    for a copy of a file that stays). A name holding `$`, a backtick, a colon, a control character,
    `..`, an 8.3 `~<digit>` part or a part ending in a dot or space, or a path of 240 characters or
    more, is kept, not listed. The deletion command is this skill's `tools/run-cleanup.ps1` as installed by
-   release, written into `cleanup.md` and handed over as two PowerShell 5.1 lines per repository root,
+   `install.ps1`, written into `cleanup.md` and handed over as two PowerShell 5.1 lines per repository root,
    marked untested:
    `$t = "$env:USERPROFILE\.claude\skills\close-session\tools\run-cleanup.ps1"` and
    `powershell -NoProfile -ExecutionPolicy Bypass -File $t -Root '<repository root>' -Plan
    '<plan path>' -PruneUnder '<prepared folder, relative to the root>'`, with Windows paths in
    single quotes and no trailing backslash, `-PruneUnder` left out for a root that does not hold
-   the prepared folder. A session that cannot see the Windows paths (Cowork, claude.ai) writes
+   the prepared folder. On macOS or Linux the cleanup batch file is written and no deletion command
+   is handed over. A session that cannot see the Windows paths (Cowork, claude.ai) writes
    them from the user's folder mapping or asks for them once. The script is the only validator:
    it re-checks each class at run time and fails closed, skips `cleanup.md`, anything under
    `.git`, `.claude`, `backups\retired-*` or `backups\copy-scripts-archive`, tracked files and
