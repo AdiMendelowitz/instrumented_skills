@@ -1,6 +1,7 @@
-# test-run-cleanup.ps1 | Windows fixture for run-cleanup.ps1 | v1.1 2026-12-19
+# test-run-cleanup.ps1 | Windows fixture for run-cleanup.ps1 | v1.2 2026-12-20
 # Builds a throwaway git repository under -Work (which must not exist yet), runs run-cleanup.ps1
-# eight times (the eighth under code page 65001) and checks each summary line and which files survive. Every guarded file holds
+# ten times (the eighth and ninth under code page 65001, the ninth and tenth on a non-ASCII file name) and checks
+# each summary line and which files survive. Every guarded file holds
 # content whose blob is in git, so only the guard under test can keep it. Prints one CHECK line per
 # assertion and ends with FIXTURE PASS or FIXTURE FAIL. Writes nothing outside -Work.
 param([Parameter(Mandatory = $true)][string]$Work)
@@ -120,5 +121,19 @@ $r = ''
 try { $r = [string]@(cmd /c "chcp 65001 >nul & powershell -NoProfile -ExecutionPolicy Bypass -File `"$tool`" -Root `"$repo`" -Plan `"$plan8`"")[-1] } finally { if ($cp) { $null = cmd /c "chcp $cp" } }
 "run 8: $r"
 Check 'git-held removed under code page 65001' (($r -eq 'listed 1 removed 1 skipped 0 absent 0 remaining 0 empty_folders 0 PASS') -and -not (There 'keep.md.bak'))
+# runs 9 and 10: git hash-object reads the path from stdin, so a wrong byte encoding of a non-ASCII name makes git fail to open
+# the file and the run stops with FAIL; removal proves git received the name as UTF-8. The name is built from code points
+# because Windows PowerShell 5.1 reads a BOM-less script as ANSI.
+$wide = 'prepared\caf' + [char]0x00E9 + '-' + [char]0x4E2D + '.md.bak'
+Put $wide $held
+$plan9 = Plan 'plan9.tsv' @("git-held`t$wide`t")
+$r = ''
+try { $r = [string]@(cmd /c "chcp 65001 >nul & powershell -NoProfile -ExecutionPolicy Bypass -File `"$tool`" -Root `"$repo`" -Plan `"$plan9`"")[-1] } finally { if ($cp) { $null = cmd /c "chcp $cp" } }
+"run 9: $r"
+Check 'non-ASCII git-held name removed under code page 65001' (($r -eq 'listed 1 removed 1 skipped 0 absent 0 remaining 0 empty_folders 0 PASS') -and -not (There $wide))
+Put $wide $held
+$r = Last $repo $plan9
+"run 10: $r"
+Check "non-ASCII git-held name removed under the session code page ($cp)" (($r -eq 'listed 1 removed 1 skipped 0 absent 0 remaining 0 empty_folders 0 PASS') -and -not (There $wide))
 "checks passed $pass failed $fail"
 if ($fail -eq 0) { 'FIXTURE PASS' } else { 'FIXTURE FAIL' }
