@@ -1,11 +1,13 @@
-# test-run-cleanup.ps1 | Windows fixture for run-cleanup.ps1 | v1.0 2026-12-14
+# test-run-cleanup.ps1 | Windows fixture for run-cleanup.ps1 | v1.1 2026-12-19
 # Builds a throwaway git repository under -Work (which must not exist yet), runs run-cleanup.ps1
-# seven times and checks each summary line and which files survive. Every guarded file holds
+# eight times (the eighth under code page 65001) and checks each summary line and which files survive. Every guarded file holds
 # content whose blob is in git, so only the guard under test can keep it. Prints one CHECK line per
 # assertion and ends with FIXTURE PASS or FIXTURE FAIL. Writes nothing outside -Work.
 param([Parameter(Mandatory = $true)][string]$Work)
 $ErrorActionPreference = 'Stop'
 $tool = Join-Path $PSScriptRoot 'run-cleanup.ps1'
+if (($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Work) + '|' + $tool) -match '%') { 'STOP: the -Work path and the script folder must not contain %'; 'FIXTURE FAIL'; exit 1 }
+$cp = [string]((cmd /c chcp) -replace '\D', '')
 if (Test-Path -LiteralPath $Work) { "STOP: $Work already exists"; 'FIXTURE FAIL'; exit 1 }
 $utf8 = New-Object System.Text.UTF8Encoding $false
 $null = New-Item -ItemType Directory -Path $Work
@@ -112,5 +114,11 @@ $plan7 = Plan 'plan7.tsv' @("git-held`tkeep.md.bak`t")
 $r = Last (Join-Path $repo 'backups\retired-old') $plan7
 "run 7: $r"
 Check 'root inside retired-* stops with FAIL' (($r -eq 'FAIL') -and (There 'backups\retired-old\keep.md.bak'))
+Put 'keep.md.bak' $held
+$plan8 = Plan 'plan8.tsv' @("git-held`tkeep.md.bak`t")
+$r = ''
+try { $r = [string]@(cmd /c "chcp 65001 >nul & powershell -NoProfile -ExecutionPolicy Bypass -File `"$tool`" -Root `"$repo`" -Plan `"$plan8`"")[-1] } finally { if ($cp) { $null = cmd /c "chcp $cp" } }
+"run 8: $r"
+Check 'git-held removed under code page 65001' (($r -eq 'listed 1 removed 1 skipped 0 absent 0 remaining 0 empty_folders 0 PASS') -and -not (There 'keep.md.bak'))
 "checks passed $pass failed $fail"
 if ($fail -eq 0) { 'FIXTURE PASS' } else { 'FIXTURE FAIL' }

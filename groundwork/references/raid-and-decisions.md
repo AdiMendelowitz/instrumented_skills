@@ -29,6 +29,8 @@ No standards body defines a RAID schema; the fields below are a design choice (p
 | need-by date | dependencies | the date a type D entry must arrive; past it with the entry not CLOSED, the status block's risk dimension reads red (`references/status-contract.md`) |
 | owner | only when a second person exists | omit for a solo project |
 
+A literal pipe inside a cell is written `\|`, as in GitHub-flavoured Markdown tables; `tools/status_check.py` reads it as part of the cell.
+
 The excluded file names in SKILL.md apply to every RAID read. When exposure scores high, or the project handles personal, secret, hostile or untrusted data (for example malware samples or scraped third-party content), RAID carries at least one entry on secrets or sensitive data, with a test. Each threat that the Security section of the brief names with a check becomes a type R entry whose trigger or test is that check; with GSD as engine the test reads GSD's own result (the phase's `<threat_model>` block, the `*-SECURITY.md` file that `/gsd-secure-phase` writes), and groundwork writes nothing into `.planning/`.
 
 A statement without a trigger or test cannot change state, so write the test first. In `plan` mode every external dependency and every risk named at intake becomes an entry with a trigger or test and a review date; a dependency that sits only inside a milestone row is a defect. At T1 the entries go in the risks section of `CHARTER.md`.

@@ -1,4 +1,4 @@
-# run-cleanup.ps1 | close-session Cleanup sweep deletion command | v1.0 2026-12-14
+# run-cleanup.ps1 | close-session Cleanup sweep deletion command | v1.1 2026-12-19 (UTF-8 console: stdin without BOM, console encoding restored on exit)
 # Deletes only the paths a plan TSV lists (relative to -Root), and only after each passes its class check:
 #   git-held    a non-empty, untracked file whose blob id (git hash-object) appears in
 #               git rev-list --objects --all of -Root
@@ -46,7 +46,9 @@ while ($chain) {
 }
 $utf8 = New-Object System.Text.UTF8Encoding $false
 $OutputEncoding = $utf8
+$oldOut = [Console]::OutputEncoding
 [Console]::OutputEncoding = $utf8
+try {
 $cacheNames = @('__pycache__', '.pytest_cache', '.pytest-tmp')
 Set-Location -LiteralPath $Root
 
@@ -134,7 +136,10 @@ if ($gh.Count -gt 0) {
     if ($LASTEXITCODE -ne 0) { 'STOP: git ls-files failed; nothing deleted'; 'FAIL'; exit 1 }
     foreach ($t in $ls.Split([char]0)) { if ($t) { [void]$tracked.Add($t) } }
     $relOf = @($gh | ForEach-Object { (Get-Full $_.Rel).Substring($Root.Length + 1).Replace('\', '/') })
-    $blobs = @($relOf | git -c core.quotepath=off hash-object --stdin-paths 2>$null)
+    # Windows PowerShell 5.1 writes native stdin with [Console]::InputEncoding, which under code page 65001 emits a BOM
+    $inEnc = [Console]::InputEncoding
+    try { [Console]::InputEncoding = $utf8 } catch { }
+    try { $blobs = @($relOf | git -c core.quotepath=off hash-object --stdin-paths 2>$null) } finally { try { [Console]::InputEncoding = $inEnc } catch { } }
     if ($blobs.Count -ne $gh.Count) { 'STOP: {0} blob ids for {1} files; nothing deleted' -f $blobs.Count, $gh.Count; 'FAIL'; exit 1 }
     for ($i = 0; $i -lt $gh.Count; $i++) { $blobOf[$gh[$i].Rel] = @($blobs[$i], $relOf[$i]) }
 }
@@ -240,3 +245,4 @@ if ($logOk -and $items.Count -eq ($removed + $skipped + $absent) -and $remaining
     else { $res = 'PASS' }
 }
 'listed {0} removed {1} skipped {2} absent {3} remaining {4} empty_folders {5} {6}' -f $items.Count, $removed, $skipped, $absent, $remaining, $folders, $res
+} finally { try { [Console]::OutputEncoding = $oldOut } catch { } }
