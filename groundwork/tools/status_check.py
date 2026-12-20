@@ -118,7 +118,11 @@ def items(lines):
     return out
 
 def cells(ln):
-    return [x.strip() for x in ln.strip().strip("|").split("|")]
+    """Cells of one pipe-table row. As in GitHub-flavoured Markdown, '\\|' is a literal pipe inside a cell, not a separator."""
+    s = ln.strip()
+    s = s[1:] if s.startswith("|") else s
+    s = s[:-1] if s.endswith("|") and not s.endswith("\\|") else s
+    return [x.strip().replace("\\|", "|") for x in re.split(r"(?<!\\)\|", s)]
 
 def tables(text, f):
     """Yield (header cells lower-cased, rows of (line number, cells)) for each pipe table."""
@@ -222,6 +226,12 @@ def relocate(e, files):
 STRICT_FROM = date(2026, 12, 14)  # strict rules apply to records dated from here; earlier ones keep the 0.9.3 matcher
 PLACEHOLDERS = {"pending", "awaiting", "waiting", "draft", "tbd", "todo", "name", "approver", "owner", "someone", "n/a"}  # strict rule R3
 
+def unq(v):
+    """One layer of YAML single quoting removed: a value that both starts and ends with ' loses them, and '' inside becomes '.
+    Double quotes are kept, because the approval token itself is double-quoted."""
+    s = v.strip()
+    return s[1:-1].replace("''", "'") if len(s) >= 2 and s[0] == s[-1] == "'" else v
+
 def _shape(v, own, rdate, today):
     """Strict rules R2 to R4 on one field value: the reason code, or '' when the value is a valid approval."""
     b = re.fullmatch(r"APPROVE change (\S+)", v.strip())
@@ -249,7 +259,7 @@ def _shape(v, own, rdate, today):
 
 def _strict(it, own, rdate=None, today=None):
     """Strict rule R1: only the keys approval and confirmation are read. Returns (ok, reason code); no code when the record carries no APPROVE text."""
-    vals = [v for k, v in it.items() if k in ("approval", "confirmation") and isinstance(v, str)]
+    vals = [unq(v) for k, v in it.items() if k in ("approval", "confirmation") and isinstance(v, str)]
     if not any("APPROVE change" in v for v in vals):
         return False, ("FIELD" if any(isinstance(v, str) and "APPROVE change" in v for v in it.values()) else "")
     first = ""
@@ -260,12 +270,12 @@ def _strict(it, own, rdate=None, today=None):
         first = first or (code if "APPROVE change" in v else "")
     return False, first
 
-def _legacy_approved(it, own):  # the 0.9.3 matcher, copied unchanged
+def _legacy_approved(it, own):  # the 0.9.3 matcher, unchanged except that one layer of YAML single quotes is removed first
     """R1: a field whose key starts with approval or confirmation holds the quoted token for the record's own id, or equals the bare sentence."""
     for k, v in it.items():
         if not isinstance(v, str) or not k.startswith(("approval", "confirmation")):
             continue
-        v = v.lstrip()
+        v = unq(v).lstrip()
         if v.startswith('"APPROVE change ' + own + '"') or v.strip() == "APPROVE change " + own:
             return True
     return False
@@ -274,7 +284,11 @@ def approved(it, own, rdate=None, today=None, strict_from=STRICT_FROM):
     """Records dated before strict_from, or with no date, use the 0.9.3 matcher; the rest use R1 to R6. Returns (ok, reason code)."""
     if rdate is None or rdate < strict_from:
         ok = _legacy_approved(it, own)
-        return ok, ("" if ok or not any(isinstance(v, str) and "APPROVE change" in v for v in it.values()) else "LEGACY")
+        if ok or not any(isinstance(v, str) and "APPROVE change" in v for v in it.values()):
+            return ok, ""
+        unquoted = any(isinstance(v, str) and k.startswith(("approval", "confirmation"))
+                       and re.fullmatch(r"APPROVE change " + re.escape(own) + r" \(.+\)\s*", unq(v).strip()) for k, v in it.items())
+        return False, ("LEGACY_UNQUOTED" if unquoted else "LEGACY")  # LEGACY_UNQUOTED: quote the token to migrate
     return _strict(it, own, rdate, today)
 
 def cr_key(c):
@@ -295,10 +309,12 @@ def parse_plan(text, today=None, strict_from=STRICT_FROM):
         rm = re.fullmatch(r"\d+(?:\.\d+)?", rv)
         if rv and not rm:
             raise ParseError(F, ln.get("remaining", it["_line"]), f"remaining must be a single number, found {rv[:40]!r}")
+        pu = re.fullmatch(r"(\d+(?:\.\d+)?)(?:\s.*)?", unq(it.get("estimate.uplift", it.get("uplift", ""))).strip().strip('"'))
+        pu = float(pu[1]) if pu and float(pu[1]) > 0 else None  # the plan's own uplift field (section 5: PLAN consumes the uplift)
         ms.append(dict(id=it["id"], base=d("baseline_date"), tgt=d("current_target_date"), act=d("actual_date"),
                        status=next((w for w in WORDS if sv.startswith(w)), sv), M=float(mm[0]) if mm else None,
                        basis=it.get("estimate.basis", ""), deps=it.get("dependencies", ""), line=it["_line"],
-                       rem=float(rm[0]) if rm else None, ver=it.get("verified", ""),
+                       rem=float(rm[0]) if rm else None, ver=it.get("verified", ""), pu=pu,
                        fixed=it.get("date_type", "").strip().lower().startswith("fixed")))
     for i, it in enumerate(items(fenced(section(text, r"^change records")))):
         if "id" not in it:
@@ -407,6 +423,40 @@ def parse_block(text, t1=False):
             parent = c[2] if not c[3].strip() else None
     return out
 
+READS = ("BRIEF.md", "PLAN.md", "RAID.md", "DECISIONS.md")  # the registry files this tool reads by name
+
+def registry(text):
+    """(concept, path) for each filled entry of the registry block of STATUS.md ('registry:' then two-space children).
+    The path runs to the first '.md' (so a Windows path with spaces stays whole), else it is the first word; any '#anchor'
+    is removed; empty and 'not applicable' entries are skipped."""
+    out, on = [], False
+    for raw in (text or "").splitlines():
+        if raw.rstrip() == "registry:":
+            on = True
+            continue
+        if on:
+            m = re.match(r"  (\w+):\s*(.*)$", raw)
+            if not m:
+                break
+            e = m[2].strip().strip("`'\"")
+            md = re.match(r"[^`'\"#,;]*?\.md\b", e)
+            v = (md[0] if md else (e.split() or [""])[0]).split("#")[0].strip().strip("`'\"")
+            if v and not re.match(r"(?i)(not\b|none\b|n/a\b|\()", v):
+                out.append((m[1], v))
+    return out
+
+def registry_notes(files):
+    """Text-only lines for registry entries that name a file this tool reads by name (READS) when that file is not in the
+    project folder, so a partial copy does not read as a project with no plan, risks or decisions. Exit code and JSON unchanged."""
+    if files.get("_t1"):
+        return []
+    out = []
+    for k, p in registry(files.get("STATUS.md")):
+        n = Path(p.replace("\\", "/")).name
+        if n in READS and files.get(n) is None:
+            out.append(f"registry: {k} names {p}; {n} is not in the project folder, so {k} is graded as absent")
+    return out
+
 def block_of(files):
     return parse_block(files.get("CHARTER.md"), True) if files.get("_t1") else parse_block(files.get("STATUS.md"))
 
@@ -483,6 +533,7 @@ def _evaluate(files, today, week=None):
         per.append(f"{m['id']} UNKNOWN ({why})" if why else f"{m['id']} {fmt(ratios[-1])}")
     uplift = statistics.median(ratios) if ratios else None
     u = uplift if uplift is not None else 1.0
+    um = lambda m: uplift if uplift is not None else (m["pu"] or 1.0)  # this project's median first, then the plan's own uplift field, then 1.0
     memo = {}
     def fstart(m, stack):  # R4: later of the header date, DONE dependencies' actual dates, open dependencies' forecasts
         cands = [hdr] if hdr else []
@@ -508,9 +559,9 @@ def _evaluate(files, today, week=None):
         if m["id"] not in stack:
             s = fstart(m, stack)
             if s is not None and m["rem"] is not None:
-                res = (add_wd(max(s, today), rnd(m["rem"] * u), wk), "")
+                res = (add_wd(max(s, today), rnd(m["rem"] * um(m)), wk), "")
             elif s is not None and m["M"]:
-                fc = add_wd(s, rnd(m["M"] * u), wk)
+                fc = add_wd(s, rnd(m["M"] * um(m)), wk)
                 res = (max(fc, add_wd(today, 1, wk)), " (no remaining estimate)") if s <= today else (fc, "")
         memo[m["id"]] = res
         return res
@@ -532,7 +583,7 @@ def _evaluate(files, today, week=None):
         if v > tol:
             over.append(m["id"])
         ml.append(dict(id=m["id"], word=w, level=lv, why=why, variance=v, tolerance=tol, baseline=str(b), target=str(t),
-                       forecast=(f"{fd}" + (" (forecast basis: none)" if uplift is None else "") + f[1]) if f else
+                       forecast=(f"{fd}" + (" (forecast basis: none)" if uplift is None and m["pu"] is None else "") + f[1]) if f else
                        "not applicable: no start date or estimate"))
         if m is nm:
             nxt = dict(id=m["id"], baseline_date=str(b), current_target_date=str(t), forecast_date=ml[-1]["forecast"])
@@ -668,6 +719,8 @@ def write_mode(project, today, week):
     if cur is None:
         print(f"parse error: {t.name} has no status block; run groundwork status to create it", file=sys.stderr)
         return 3
+    for x in registry_notes(files):
+        print(x, file=sys.stderr)  # stderr: the --write stdout contract stays as it was
     if r["over"]:
         print(f"REFUSED: re-baseline needed for {', '.join(r['over'])}; run groundwork status")
         return 4
@@ -729,12 +782,15 @@ def check_mode(project, today, week, as_json):
         print("\n".join(render(r)))
         if r["checks"]:
             print("\n" + "\n".join(r["checks"]))
+        if registry_notes(files):  # text report only, like strict rule R6
+            print("\n" + "\n".join(registry_notes(files)))
         if files.get("PLAN.md"):  # strict rule R6: text report only
             cl = parse_plan(files["PLAN.md"], today)[1]
             bad = [c for c in cl if c["why"]]
             lg = [c for c in cl if c["legacy"]]
             wf = [c for c in lg if c["would"]]
-            print("\n" + "\n".join([f"approval rejected: {c['id']} {c['why']}" for c in bad]
+            hint = lambda c: f" (migrate: put the token in double quotes, \"APPROVE change {c['id']}\" (Name, date ...))" if c["why"] == "LEGACY_UNQUOTED" else ""
+            print("\n" + "\n".join([f"approval rejected: {c['id']} {c['why']}{hint(c)}" for c in bad]
                                     + [f"legacy: {c['id']} would fail {c['would']}" for c in wf]
                                     + [f"approvals: {sum(c['ok'] for c in cl)} accepted, {len(bad)} rejected ({len(lg)} under legacy rules, {len(wf)} of them would fail the new rules)"]))
         print("\nDIFF" + ("" if d else ": none"))
@@ -755,8 +811,9 @@ def resolve_root(cell, maps):
 REFRESH = ("next milestone", "next milestone date", "last touched")
 
 def _set_cells(body, vals):
-    """Replace cell texts by index inside one table row, keeping each cell's own padding and the row's pipes."""
-    parts = body.split("|")
+    """Replace cell texts by index inside one table row, keeping each cell's own padding and the row's pipes. An escaped
+    pipe stays inside its cell, so the indexes agree with cells()."""
+    parts = re.split(r"(?<!\\)\|", body)
     for k, v in vals.items():
         seg = parts[k + 1]
         lead = seg[:len(seg) - len(seg.lstrip())]
@@ -1115,6 +1172,15 @@ def selftest(root, tpl_path=TPL, nested=False):
     leg("cutover legacy: bare approval_sentence dated 2026-11-30 is accepted and would fail FIELD", cr("CR-01", dt="2026-11-30", approval_sentence=S), True, "", "legacy", "FIELD")
     leg("cutover strict: same record dated 2026-12-14 is rejected as FIELD", cr("CR-01", dt="2026-12-14", approval_sentence=S), False, "FIELD", "", "")
     leg("cutover legacy (no date): bare sentence is accepted", cr("CR-01", approval=S).replace("  date: 2026-09-25\n", ""), True, "", "legacy (no date)", "NO_ATTRIBUTION")
+    # ---- G1: one layer of YAML single quotes; unquoted legacy form named ----
+    Q4 = "'\"APPROVE change CR-04\" (Sam, 2026-12-19 19:07, whole message)'"
+    run("quoting", "G1 strict: the exact form wrapped in YAML single quotes is accepted", [cr("CR-04", approval=Q4)], [(True, "")])
+    run("quoting", "G1 strict: a single-quoted awaiting sentence stays SHAPE", [cr("CR-03", approval="'awaiting APPROVE change CR-03'")], [(False, "SHAPE")])
+    run("quoting", "G1 strict: a double-quoted token alone keeps SHAPE (double quotes are not stripped)", [cr("CR-12", approval='"APPROVE change CR-12"')], [(False, "SHAPE")])
+    leg("G1 legacy: the quoted token with attribution in single quotes is accepted", cr("CR-01", dt="2026-11-21", approval="'\"APPROVE change CR-01\" (Sam, 2026-11-21 22:54, whole message)'"), True, "", "legacy", "")
+    leg("G1 legacy: the unquoted token with attribution in single quotes is LEGACY_UNQUOTED", cr("CR-01", dt="2026-11-21", approval="'APPROVE change CR-01 (Sam, 2026-11-21 22:54, whole message)'"), False, "LEGACY_UNQUOTED", "legacy", "")
+    leg("G1 legacy: an awaiting sentence stays LEGACY", cr("CR-01", dt="2026-11-21", approval="awaiting APPROVE change CR-01"), False, "LEGACY", "legacy", "")
+    leg("G1 legacy: the unquoted token naming another id stays LEGACY", cr("CR-01", dt="2026-11-21", approval="APPROVE change CR-02 (Sam, 2026-11-21)"), False, "LEGACY", "legacy", "")
     print("strict matcher confusion table (accepted/rejected):", "; ".join(f"{g} {a}/{r}" for g, (a, r) in CF.items()) + ("" if HELD else "; held SKIPPED"))
 
     # ---- R2: id grammar and ordering ----
@@ -1644,6 +1710,36 @@ def selftest(root, tpl_path=TPL, nested=False):
         want = f"CHECK: both CHARTER.md and {present} present; T2 files used"
         return code == 2 and want in o and r["health"]["schedule"][1].startswith("M2"), f"{code} {want}"
     attempt("fix SEV3-13: CHARTER.md beside T2 files prints a CHECK line (exit 2) and the T2 files are used", f13)
+    # ---- G2 to G4: registry notes, plan uplift, escaped pipes ----
+    attempt("G2 registry(): paths with spaces and anchors, empty and not applicable entries skipped", lambda: (
+        (o := registry("```yaml\nregistry:\n  brief: project/BRIEF.md\n  requirements:\n  plan: C:\\My Proj\\PLAN.md#milestones\n  decisions: not applicable: none\n```\n"))
+        == [("brief", "project/BRIEF.md"), ("plan", "C:\\My Proj\\PLAN.md")], str(o)))
+    def g2():
+        with tmpdir() as t:
+            files = fx("governed-t2-decisions")
+            a = cap(check_mode, str(mkproj(t, files, "full")), d(2026, 9, 28), None, False)
+            b = cap(check_mode, str(mkproj(t, {**files, "DECISIONS.md": None, "RAID.md": None}, "part")), d(2026, 9, 28), None, False)
+        want = ["registry: risks names project/RAID.md; RAID.md is not in the project folder, so risks is graded as absent",
+                "registry: decisions names project/DECISIONS.md; DECISIONS.md is not in the project folder, so decisions is graded as absent"]
+        return "registry:" not in a[1] and all(w in b[1] for w in want) and b[0] in (0, 2), f"{a[0]} {b[0]} {b[1][-400:]}"
+    attempt("G2 registry files absent from the folder are named in the text report, which is not a parse error", g2)
+    NOHIST = [sub("PLAN.md", "  actual_date: 2026-09-14", "  actual_date:"), sub("PLAN.md", "  status: DONE", "  status: ON TRACK")]
+    PU = lambda v: (lambda f: {**f, "PLAN.md": f["PLAN.md"].replace("uplift: (no history)", f"uplift: {v}")})
+    def g3():
+        o1, o2 = fc("2026-09-10", NOHIST, 1), fc("2026-09-10", NOHIST + [PU("1.5")], 1)
+        return o1.endswith("(forecast basis: none)") and "forecast basis" not in o2 and o2[:10] > o1[:10], f"{o1} | {o2}"
+    attempt("G3 the plan's own uplift is used when the project has no DONE ratio, and the basis suffix goes", g3)
+    def g3b():
+        o1, o2 = fc("2026-09-28"), fc("2026-09-28", [PU("3")])
+        return o1 == o2, f"{o1} | {o2}"
+    attempt("G3 the plan's uplift does not replace this project's own median", g3b)
+    attempt("G4 cells(): an escaped pipe stays inside its cell", lambda: ((o := cells("| A1 | north\\|south | x |")) == ["A1", "north|south", "x"], str(o)))
+    R_PIPE = "| id | type | statement | trigger or test | response | review date | expiry date | need-by date | status |\n|---|---|---|---|---|---|---|---|---|\n| R1 | R | vendor north\\|south | test | resp | 2026-12-01 | n/a | n/a | OPEN |\n"
+    attempt("G4 _set_cells() writes the indexed cell when an earlier cell holds an escaped pipe", lambda: (
+        (o := _set_cells("| a\\|b | old | c |", {1: "new"})) == "| a\\|b | new | c |", o))
+    attempt("G4 a RAID row with an escaped pipe parses (no exit 3)", lambda: (
+        (o := ev("governed-t2", "2026-09-28", [put("RAID.md", R_PIPE)])["health"]["risk"]) == ["green", "1 live, none past review"], str(o)))
+
     if not nested:
         def f14():  # SEV3-14: absent fixtures and template are FAIL lines, never a crash
             code, o, e = cap(selftest, str(Path(root) / "no-such-fixture-root"), str(Path(root) / "no-such-template.md"), True)
