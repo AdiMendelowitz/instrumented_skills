@@ -432,6 +432,8 @@ def registry(text):
     out, on = [], False
     for raw in (text or "").splitlines():
         if raw.rstrip() == "registry:":
+            if on:  # a second 'registry:' line ends the first block; only the first block is read
+                break
             on = True
             continue
         if on:
@@ -532,7 +534,6 @@ def _evaluate(files, today, week=None):
             ratios.append(wd_between(s, m["act"], wk) / m["M"])
         per.append(f"{m['id']} UNKNOWN ({why})" if why else f"{m['id']} {fmt(ratios[-1])}")
     uplift = statistics.median(ratios) if ratios else None
-    u = uplift if uplift is not None else 1.0
     um = lambda m: uplift if uplift is not None else (m["pu"] or 1.0)  # this project's median first, then the plan's own uplift field, then 1.0
     memo = {}
     def fstart(m, stack):  # R4: later of the header date, DONE dependencies' actual dates, open dependencies' forecasts
@@ -1714,6 +1715,9 @@ def selftest(root, tpl_path=TPL, nested=False):
     attempt("G2 registry(): paths with spaces and anchors, empty and not applicable entries skipped", lambda: (
         (o := registry("```yaml\nregistry:\n  brief: project/BRIEF.md\n  requirements:\n  plan: C:\\My Proj\\PLAN.md#milestones\n  decisions: not applicable: none\n```\n"))
         == [("brief", "project/BRIEF.md"), ("plan", "C:\\My Proj\\PLAN.md")], str(o)))
+    attempt("F3 registry(): a second 'registry:' line after the first block ends it, so the second block is not read", lambda: (
+        (o := registry("registry:\n  brief: BRIEF.md\nregistry:\n  risks: RAID.md\n"))
+        == [("brief", "BRIEF.md")], str(o)))
     def g2():
         with tmpdir() as t:
             files = fx("governed-t2-decisions")
