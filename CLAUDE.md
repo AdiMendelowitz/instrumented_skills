@@ -1,25 +1,15 @@
 # instrumented_skills
 
+Six Claude Code skills, one folder each. A skill must work when only its own folder is installed.
+
+- `DESTINATIONS.md` is the master copy of the rules on where files go. Five skills repeat rules 1
+  to 6 word for word, so change the master and all five together. CI compares them.
+- Python tools use the standard library only and run on Linux and Windows.
+- Run the tests with `python -m pytest -q` in `handoff/tools`, `kb-search/tools` and
+  `retrospective/scripts`, and the groundwork self-tests as its README shows.
+- State a number only with the run that measured it.
+
 ## Where internal files live
 
-All session files are gitignored under `blog/notes/`, one folder per kind;
-`blog/notes/README.md` carries the full table. `/retrospective`, `/critique`,
-`/handoff` and `close-session` write their human-readable outputs to these
-paths on every surface (Claude Code, Cowork, claude.ai), not to a folder named
-after the tool and never to a "Claude outputs" folder; the destination is agreed
-here, so no skill needs to ask.
-
-| Kind | Path |
-|---|---|
-| Session-open prompts | `blog/notes/prompts/next-session-prompt-<date>.md` |
-| Handoffs | `blog/notes/handoffs/HANDOFF-<date>.md` (latest date is current) |
-| Session retrospectives, their patches and audits | `blog/notes/retros/retrospective-<date>-<slug>.md`, `.v<n>-patch.md` |
-| Day plans | `blog/notes/plans/plan-<date>.md` |
-| Shell-down bridge notes | `blog/notes/bridge/bridge-check-<date>T<hhmm>Z.md` |
-| Staged work the bridge cannot land (pending journal and action lines, patches, scripts) | `blog/notes/prepared/` |
-
-Skill state stays in `.claude/retro-log/` and `.claude/critique-log/`; `.claude/handoff/`
-is not a destination. The Cowork bridge cannot write under `.claude/`: state lines it
-cannot land go to `blog/notes/prepared/pending-*.jsonl` and stay there, never handed over
-as a `.claude/` append command (DESTINATIONS.md rule 2); a retro
-copied into `.claude/retro-log/retros/` is byte-identical to the one in `blog/notes/retros/`.
+This repository holds no session notes. Put your own table in `CLAUDE.local.md`, which is
+gitignored.

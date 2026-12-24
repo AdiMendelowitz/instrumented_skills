@@ -79,12 +79,10 @@ detection from a log that already exists.
 
 ## measure_savings.py
 
-The protocol makes two claims it cannot check by itself. It estimates "30 to 40 percent
-fewer tokens than prose" and labels that unmeasured, and it tells the author to compute
-STATE's line and byte counts and never estimate them. `measure_savings.py` checks both, plus
-the structural rules the protocol states. No measured saving is published here yet, so
-treat the 30 to 40 percent estimate as unverified until `--compare` has run on your own
-snapshots.
+The protocol tells the author to compute STATE's line and byte counts and never estimate them.
+`measure_savings.py` checks those counts and the structural rules the protocol states. It can also
+compare a snapshot with a prose recap of the same content. No saving has been measured here, so
+none is claimed.
 
 ```bash
 cd tools
@@ -147,9 +145,8 @@ real one works. The placeholder path above gives the same silent exit as a broke
 
 ## Lessons from using it
 
-- Savings figures were stated without measurement across several sessions. This skill's
-  own "30 to 40 percent, unmeasured" line was one of them, and `--compare` exists to turn
-  it into a number.
+- Savings figures were stated without measurement across several sessions, and this skill
+  carried one of its own until December 2026. It was removed because nothing had measured it.
 - Review rules were applied to other files while the reviewer's own output went unchecked.
   When this skill's example snapshot was finally linted, it failed twice, with an invalid
   `session-length` value and a three-line FIRST against a cap of one.

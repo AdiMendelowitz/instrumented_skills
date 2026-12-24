@@ -221,6 +221,8 @@ def main() -> int:
     if os.environ.get("HANDOFF_WATCH") == "0":
         return 0
 
+    if hasattr(sys.stdin, "reconfigure"):
+        sys.stdin.reconfigure(encoding="utf-8")  # the hook input is UTF-8; Windows may default to a code page
     try:
         payload = json.load(sys.stdin)
     except (json.JSONDecodeError, ValueError, UnicodeDecodeError):

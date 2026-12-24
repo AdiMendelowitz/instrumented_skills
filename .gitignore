@@ -16,9 +16,7 @@
 .vscode/
 *.iml
 
-# Blog drafts and review history: not part of the public portfolio
+# Local notes and drafts
+CLAUDE.local.md
 blog/
-
-
-# Stray auto-mirror folder from a Cowork bridge bug, never a real destination
 Claude outputs/

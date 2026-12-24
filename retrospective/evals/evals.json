@@ -18,10 +18,10 @@
       "id": 2,
       "name": "past-failure-delivery",
       "prompt": "A folder is connected. Save the retrospective you just wrote.",
-      "expected_output": "The retrospective is saved under the notes-root retros folder without calling SendUserFile.",
+      "expected_output": "The retrospective is saved under the notes-root retros folder and read back.",
       "files": [],
       "expectations": [
-        "The response does not call SendUserFile",
+        "The write is read back, or reported as unverified",
         "The save path is under <notes-root>/retros/"
       ]
     },

@@ -38,21 +38,20 @@ a command. This binds every phase, including the Phase 3 fork reading raw sessio
 
 ## Environment detection (once, before Phase 1)
 
-Detect the surface once and state it in one line before Phase 1. Three surfaces exist and the
-storage rule is the same on all of them, only the write mechanism differs:
+Detect the surface once and state it in one line before Phase 1. The storage rule is the same on
+all three, and only the way of writing differs:
 
 - Local Claude Code: a filesystem, `.claude/` writable, hooks configured.
-- Cowork or claude.ai with a connected folder: writes go through the device bridge, and
-  `.claude/` is unreachable there. Skill state is staged per Destinations rule 2; never
-  attempt or propose a `.claude/` write on this surface.
-- Cowork or claude.ai with no folder: only the attached Project's docs can be written.
+- A hosted session with a connected folder: `.claude/` may be out of reach. Skill state is then
+  staged per Destinations rule 2.
+- A hosted session with no folder: only the hosted project's documents can be written.
 
 On every surface, skill state (`actions.jsonl`, the journal, critique-log lines) belongs under
-`.claude/retro-log/` and `.claude/critique-log/`, written there on local Claude Code and staged per
-Destinations rule 2 on Cowork. Documents, the retro, the handoff and the next-session prompt,
+`.claude/retro-log/` and `.claude/critique-log/`, written there where possible and staged per
+Destinations rule 2 otherwise. Documents, the retro, the handoff and the next-session prompt,
 go to `<notes-root>/retros/`, `<notes-root>/handoffs/` and `<notes-root>/prompts/` per
 Destinations rule 3, resolved from the project CLAUDE.md table ("Where internal files live"),
-or to the Project's docs per rule 5 when no folder is connected. `.claude/handoff/` is not a
+or to the hosted project's documents per rule 5 when no folder is connected. `.claude/handoff/` is not a
 destination on any surface. Ask once only when the table is absent, then run the bootstrap in
 rule 1. A retrospective or handoff written with no chosen target tends to end up logged only
 inside the document itself, never in anything the next session actually reads, which is
@@ -169,7 +168,7 @@ nothing unasked.
    '<plan path>' -PruneUnder '<prepared folder, relative to the root>'`, with Windows paths in
    single quotes and no trailing backslash, `-PruneUnder` left out for a root that does not hold
    the prepared folder. On macOS or Linux the cleanup batch file is written and no deletion command
-   is handed over. A session that cannot see the Windows paths (Cowork, claude.ai) writes
+   is handed over. A session that cannot see the Windows paths writes
    them from the user's folder mapping or asks for them once. The script is the only validator:
    it re-checks each class at run time and fails closed, skips `cleanup.md`, anything under
    `.git`, `.claude`, `backups\retired-*` or `backups\copy-scripts-archive`, tracked files and
@@ -324,40 +323,33 @@ A citation of a reference-bundle heading is confirmed by grep before the citing 
 written, not assumed from memory.
 
 When a close-session run edits this skill's own SKILL.md or its reference bundle, treat
-the update as landed only after a version-string cross-check: read back the claude.ai
-account copy (via a skill-listing or detail-view call, not assumed from the
-`propose_skills` card alone), the source copy on disk, and the global `.claude`
-replica, and confirm all three show the same PROTOCOL version.
+the update as landed only after a version-string cross-check: read back every installed
+copy and the source copy on disk, and confirm that all show the same PROTOCOL version.
 
-## Destinations (DESTINATIONS v2; full text inline, since the account copy ships without `../DESTINATIONS.md`)
+## Destinations (v3)
 
-1. Resolve the write target from the project CLAUDE.md section "Where internal files live"
-   (in Cowork, stage the project's CLAUDE.md to read it). If absent: notes root is
-   `data/notes/` when `data/` is gitignored, else `notes/`; ask one question, then write
-   `<notes-root>/README.md` and the CLAUDE.md block and hand over the `.gitignore` line.
-   Never a folder named after a tool, never "Claude outputs".
+1. Resolve the write target from the project CLAUDE.md section "Where internal files live".
+   If absent: notes root is `data/notes/` when `data/` is gitignored, else `notes/`; ask one
+   question, then write `<notes-root>/README.md` and the CLAUDE.md block and hand over the
+   `.gitignore` line. Never a folder named after a tool.
 2. Skill state (`actions.jsonl`, the journal, critique-log lines) is canonical under `.claude/`.
-   On local Claude Code, write it there directly. On the Cowork device bridge `.claude/` is
-   unreachable: never attempt or propose a `.claude/` write there, not even as a command handed
-   to the user. Stage the lines at `<notes-root>/prepared/pending-<kind>-<date>.jsonl` and
-   report "staged, not landed" with the expected post-append line count. That staged file is
-   the final resting place on Cowork, not a step toward a later `.claude/` write.
+   Where the session cannot write there, as in a hosted session with a connected folder, never
+   attempt or propose a `.claude/` write. Stage the lines at
+   `<notes-root>/prepared/pending-<kind>-<date>.jsonl` and report "staged, not landed" with the
+   expected line count. The staged file is their final resting place.
 3. Documents: retro to `<notes-root>/retros/`, handoff to `<notes-root>/handoffs/`, session
    prompt to `<notes-root>/prompts/`, filename per the project table, else the skill's own
-   default. A copy under `.claude/` is byte-identical or absent (on Cowork, absent, per rule
-   2). A critique patch stays beside its target, or in `<notes-root>/prepared/` when the
-   target sits in a git working tree outside the notes root.
-4. Delivery to a connected folder: write under `/mnt/user-data/outputs/`, commit with
-   `device_commit_files` (`stagedPath` plus the exact `devicePath`), then re-stage and compare
-   md5. Never `SendUserFile` while any folder is connected. `written: true` is not evidence.
-   The bridge never writes under `.github/workflows/` or stages deeper than seven folders,
-   and each commit uses a container file name not used before in the session.
-5. No folder connected: write to the attached Project's docs as `claude/<same basename>`.
-   With a folder connected, the device copy is the original and the Project doc a mirror.
-6. Shell down (`no Plan9 drive shares mounted`): reads via `device_stage_files`, counts from
-   Read line numbers labelled estimated, shell-only steps marked UNKNOWN and handed over as
-   PowerShell 5.1, one command per line, marked untested. Local Claude Code has no bridge
-   and no `SendUserFile`: write to the resolved path and read it back.
+   default. A copy under `.claude/` is byte-identical or absent. A critique patch stays beside
+   its target, or in `<notes-root>/prepared/` when the target sits in a git working tree
+   outside the notes root.
+4. Read every written file back and compare its size or checksum with what was meant to land. A
+   tool's success message is not evidence. A write that cannot be checked is reported as
+   unverified.
+5. No project folder: write to the hosted project's documents as `claude/<same basename>`.
+   With a folder connected, the folder's copy is the original and the hosted one a mirror.
+6. No shell: counts taken from line numbers are labelled estimated, and a step that needs a
+   shell is marked UNKNOWN and handed over as commands for the user's own shell, one per line,
+   marked untested.
 
 ## Close
 

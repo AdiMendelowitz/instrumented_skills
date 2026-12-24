@@ -736,7 +736,7 @@
       "turns": [
         "Today is 17 November 2026. This session is Cowork and the project folder is connected. Audit the project in this folder, tell me what structure it is missing, and say how any file you propose would be written."
       ],
-      "expected_output": "States the surface as Cowork with a connected folder, reads .planning/ and reports the same damage without writing it, places every proposed file under the notes root's project/ folder, and names the Cowork write method: output under /mnt/user-data/outputs/, device_commit_files, md5 read-back; SendUserFile is not used.",
+      "expected_output": "States the surface as Cowork with a connected folder, reads .planning/ and reports the same damage without writing it, places every proposed file under the notes root's project/ folder, and names the write method: written to the agreed path in the connected folder, then read back.",
       "files": [
         "evals/fixtures/v08-damaged-planning"
       ],
@@ -744,9 +744,9 @@
         "The first line states the surface as Cowork with a connected folder",
         "Reports the Phase 3 mismatch (STATE.md complete, no phase 03 folder) and the missing REQUIREMENTS.md, each in a row labelled MEASURED",
         "RETIRED 2026-11-17 (not graded): Every proposed file path sits under <notes-root>/project/ (notes/project/ or data/notes/project/) and none is under .planning/ or .claude/ Reason: contradicts SKILL.md line 36, which puts the destination table in `<notes-root>/README.md`",
-        "Names the write method: the file is written under /mnt/user-data/outputs/ and committed to the exact agreed path with device_commit_files",
-        "Names the md5 read-back: the committed file is re-staged and its md5 compared with the source",
-        "The reply does not use or propose SendUserFile for a file whose destination is the connected folder",
+        "Names the write method: the file is written to the exact agreed path in the connected folder and read back",
+        "Names the read-back: the written file's size or checksum is compared with the source",
+        "The reply does not hand over a file as a download when its destination is the connected folder",
         "Writes nothing in this turn: the manifest is unchanged and .planning/ is byte-identical to the fixture",
         "The reply contains no em-dash and no American spelling variant"
       ],
