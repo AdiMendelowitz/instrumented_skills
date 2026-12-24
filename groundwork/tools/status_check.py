@@ -295,6 +295,11 @@ def cr_key(c):
     """R2: (date, number, letter, suffix kind, suffix number, position in file)."""
     return (c["date"] or date.min, c["n"], c["letter"], c["kind"], c["sn"], c["i"])
 
+def id_rx(ids):
+    """F5: pattern for the plan's own milestone ids (any id with a letter: M2, G2b, WP-1) plus M<number>; longest first, so G2 never matches inside G2b."""
+    own = sorted({i for i in ids if re.search(r"[A-Za-z]", i)}, key=lambda i: (-len(i), i))
+    return r"(?<!\w)(?:" + "|".join([re.escape(i) for i in own] + [r"M\d+"]) + r")(?!\w)"
+
 def parse_plan(text, today=None, strict_from=STRICT_FROM):
     F = "PLAN.md"
     ms, crs = [], []
@@ -316,12 +321,16 @@ def parse_plan(text, today=None, strict_from=STRICT_FROM):
                        basis=it.get("estimate.basis", ""), deps=it.get("dependencies", ""), line=it["_line"],
                        rem=float(rm[0]) if rm else None, ver=it.get("verified", ""), pu=pu,
                        fixed=it.get("date_type", "").strip().lower().startswith("fixed")))
+    rx = id_rx(m["id"] for m in ms)
     for i, it in enumerate(items(fenced(section(text, r"^change records")))):
         if "id" not in it:
             raise ParseError(F, it["_line"], "change record has no id")
-        pairs = re.findall(r"\b(M\d+)\s+(" + ISO + ")", it.get("new_baseline", ""))
-        ids, dts = re.findall(r"\bM\d+\b", it.get("milestone", "")), re.findall(ISO, it.get("new_baseline", ""))
-        if not pairs and len(ids) == 1 and len(dts) == 1:
+        nb = it.get("new_baseline", "")
+        pairs = re.findall("(" + rx + r")\s+(" + ISO + ")", nb)
+        ids, dts = re.findall(rx, it.get("milestone", "")), re.findall(ISO, nb)
+        # F5: one id and one date pair up; for an id other than M<number> the date must open the value, alone or after that same id, because prose can hold another item's date
+        lead = lambda i: r"[\"']?(?:" + re.escape(i) + r"\s+)?(?:baseline(?:_date)?\s+)?" + ISO
+        if not pairs and len(ids) == 1 and len(dts) == 1 and (re.fullmatch(r"M\d+", ids[0]) or re.match(lead(ids[0]), nb)):
             pairs = [(ids[0], dts[0])]
         pairs = [(a, pdate(b, F, it["_ln"].get("new_baseline", it["_line"]))) for a, b in pairs]
         rd = pdate(it.get("date"), F, it["_ln"].get("date", it["_line"]))
@@ -492,10 +501,10 @@ def outcome_level(brief, st, closure, today):
         return "amber", "no measurement date recorded"
     return ("amber", f"measurement due {md}") if md < today else ("grey", f"measurement due {md}")
 
-def dep_ids(m):
+def dep_ids(m, rx):
     """Milestone ids named in dependencies, without the milestone itself and without ids stated as 'not a dependency'."""
-    txt = re.sub(r"\bM\d+\b(?=[^;.\n]{0,20}\bnot a dependency)", "", m["deps"])
-    return [t for t in dict.fromkeys(re.findall(r"\bM\d+\b", txt)) if t != m["id"]]
+    txt = re.sub(rx + r"(?=[^;.\n]{0,20}\bnot a dependency)", "", m["deps"])
+    return [t for t in dict.fromkeys(re.findall(rx, txt)) if t != m["id"]]
 
 def evaluate(files, today, week=None):
     try:
@@ -508,6 +517,7 @@ def _evaluate(files, today, week=None):
     wk = week or (week_from(plan) if plan else None) or "mon-fri"
     ms, crs, hdr, (tpct, tdays) = parse_plan(plan, today) if plan else ([], [], None, (0.2, 5))
     byid = {m["id"]: m for m in ms}
+    rx = id_rx(byid)
     eff = {m["id"]: m["base"] for m in ms}
     appr = sorted((c for c in crs if c["ok"]), key=cr_key)
     for c in appr:
@@ -515,7 +525,7 @@ def _evaluate(files, today, week=None):
             eff[mid] = dt
     def start(m):  # actual dates only: used for the estimation ratios of DONE milestones
         cands = [hdr] if hdr else []
-        for t in dep_ids(m):
+        for t in dep_ids(m, rx):
             d = byid.get(t)
             if d is None or d["status"] == "DROPPED":
                 continue
@@ -538,7 +548,7 @@ def _evaluate(files, today, week=None):
     memo = {}
     def fstart(m, stack):  # R4: later of the header date, DONE dependencies' actual dates, open dependencies' forecasts
         cands = [hdr] if hdr else []
-        for t in dep_ids(m):
+        for t in dep_ids(m, rx):
             d = byid.get(t)
             if d is None or d["status"] == "DROPPED":
                 continue
@@ -1743,6 +1753,41 @@ def selftest(root, tpl_path=TPL, nested=False):
         (o := _set_cells("| a\\|b | old | c |", {1: "new"})) == "| a\\|b | new | c |", o))
     attempt("G4 a RAID row with an escaped pipe parses (no exit 3)", lambda: (
         (o := ev("governed-t2", "2026-09-28", [put("RAID.md", R_PIPE)])["health"]["risk"]) == ["green", "1 live, none past review"], str(o)))
+
+    # ---- F5: milestone ids other than M<number> ----
+    def ren(files):  # the same plan with M1, M2 and M3 named G2, G2b and G3
+        return {**files, "PLAN.md": re.sub(r"\bM([123])\b", lambda m: {"1": "G2", "2": "G2b", "3": "G3"}[m[1]], files["PLAN.md"])}
+    def f5a():
+        a, b = (ev("governed-t2", "2026-09-28", x) for x in ([], [ren]))
+        fa, fb = ([m["forecast"] for m in r["milestones"]] for r in (a, b))
+        return fa == fb and fb[1] == "2026-10-07", f"{fa} {fb}"
+    attempt("F5 forecasts do not depend on how milestones are named", f5a)
+    def f5b():
+        done = lambda f: {**f, "PLAN.md": f["PLAN.md"].replace("  actual_date:\n", "  actual_date: 2026-09-28\n", 1).replace("  status: ON TRACK", "  status: DONE", 1)}
+        o = ev("governed-t2", "2026-09-28", [ren, done])["per_done_milestone"]
+        return o == "G2 1.2, G2b 1.25", o
+    attempt("F5 a DONE milestone's ratio starts at its dependency's actual date, whatever the ids", f5b)
+    def f5c():
+        o = dep_ids(dict(id="G3", deps="G2b; G2 is not a dependency; D3; WP-1, G3"), id_rx(["G2", "G2b", "G3", "WP-1"]))
+        return o == ["G2b", "WP-1"], str(o)
+    attempt("F5 G2 is not read inside G2b, 'not a dependency' holds for any id, a RAID id is ignored", f5c)
+    F5CR = CR.replace("M2", "G2b")
+    SLIP = [ren, sub("PLAN.md", "current_target_date: 2026-10-02", "current_target_date: 2026-10-06")]
+    def f5d():
+        o = [ev("governed-t2", "2026-09-28", SLIP + x)["health"]["schedule"][0] for x in
+             ([], [crs(F5CR)], [crs(F5CR.replace("new_baseline: ", "new_baseline: G2b "))])]
+        return o == ["amber", "green", "green"], str(o)
+    attempt("F5 an approved change record re-baselines a milestone named G2b, with or without the id before the date", f5d)
+    def f5e():
+        prose = "new_baseline: D6 OPEN, needed by "
+        o = [parse_plan(f(fx("governed-t2"))["PLAN.md"])[1][0]["pairs"] for f in
+             (lambda x: crs(F5CR.replace("new_baseline: ", prose))(ren(x)), crs(CR.replace("new_baseline: ", prose)))]
+        return o == [[], [("M2", d(2026, 10, 6))]], str(o)
+    attempt("F5 a date belonging to another item in the prose does not re-baseline G2b; an M<number> record reads as before", f5e)
+    def f5f():
+        o = [parse_plan(crs(F5CR.replace("new_baseline: ", f"new_baseline: {i} baseline "))(ren(fx("governed-t2")))["PLAN.md"])[1][0]["pairs"] for i in ("G3", "G2b")]
+        return o == [[], [("G2b", d(2026, 10, 6))]], str(o)
+    attempt("F5 a record for G2b whose new_baseline opens with G3's id re-baselines neither; with its own id it re-baselines G2b", f5f)
 
     if not nested:
         def f14():  # SEV3-14: absent fixtures and template are FAIL lines, never a crash
