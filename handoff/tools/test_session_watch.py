@@ -8,6 +8,9 @@ no test can touch a real ~/.claude directory.
 
 import io
 import json
+import os
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -299,3 +302,16 @@ def test_session_id_with_separators_cannot_escape_the_state_dir(monkeypatch, cap
     run_main(monkeypatch, capsys, {"transcript_path": str(t), "session_id": "../../evil"})
     assert not (tmp_path / "evil.warn").exists()
     assert any(p.name.endswith(".warn") for p in isolated_state.iterdir())
+
+
+def test_utf8_stdin_is_read_as_utf8(tmp_path):
+    """The hook input is UTF-8 whatever the console code page is."""
+    folder = tmp_path / "caf\u00e9 \u201d"
+    folder.mkdir()
+    payload = {"session_id": "s1", "transcript_path": str(write_transcript(folder / "t.jsonl", 1))}
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONUTF8", "PYTHONIOENCODING")}
+    env["HANDOFF_WARN_TURNS"] = "1"
+    done = subprocess.run([sys.executable, "-B", W.__file__], env=env, capture_output=True, timeout=60,
+                          input=json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+    assert done.returncode == 0, done.stderr
+    assert b"at least 1 user turn" in done.stdout

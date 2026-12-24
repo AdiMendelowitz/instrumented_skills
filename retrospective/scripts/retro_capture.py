@@ -302,6 +302,8 @@ def cadence_question(retro_base: Path, slug: str, entries: list) -> str | None:
 
 
 def main() -> None:
+    if hasattr(sys.stdin, "reconfigure"):
+        sys.stdin.reconfigure(encoding="utf-8")  # the hook input is UTF-8; Windows may default to a code page
     try:
         hook_input = json.load(sys.stdin)
     except (json.JSONDecodeError, ValueError):

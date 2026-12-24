@@ -44,7 +44,7 @@ On a failed test write nothing, say in one or two lines that the whole message m
 - Before changing a file that already exists, copy it beside itself as `<name>.bak-YYYY-MM-DD` using the date of the apply turn. The copy is byte-identical to the original and exists before the change is made. When the name is taken, add `-2`.
 - New files need no backup.
 - Echo `APPROVE batch <id>` as display only, then list each backup made, then each file written.
-- After a Cowork commit, read the md5 back on the user's own machine (SKILL.md, Surfaces): through the user's command runner, otherwise as one line handed to the user; never compute it in the container.
+- After a write from a hosted session, check the file on the user's own machine (SKILL.md, Surfaces): through the user's command runner, otherwise as one line handed to the user.
 
 ## 5. Verify and idempotence
 

@@ -108,9 +108,10 @@ installed.
 
 A hook runs automatically once it is registered in `settings.json`. The retrospective
 README shows its registration, and `handoff/CLAUDE_md-snippet.md` shows the handoff one.
-The Python tools use the standard library only. CI runs the `handoff` and `kb-search` test
-suites and the `groundwork` self-tests on every push, on Linux and Windows with Python 3.12,
-3.13 and 3.15, and you can run the test suites with `python -m pytest -q` in each `tools/` folder. `retro_capture.py` has no test suite yet.
+The Python tools use the standard library only. CI runs the `handoff`, `kb-search` and
+`retrospective` test suites and the `groundwork` self-tests on every push, on Linux and Windows with Python 3.12,
+3.13 and 3.15, and you can run the test suites with `python -m pytest -q` in each `tools/` folder and in
+`retrospective/scripts/`.
 `close-session/tools/test-run-cleanup.ps1` is a manual fixture for Windows PowerShell 5.1 only, not run in CI:
 `powershell -NoProfile -ExecutionPolicy Bypass -File close-session\tools\test-run-cleanup.ps1 -Work <new folder>`.
 

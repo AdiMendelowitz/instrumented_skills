@@ -33,6 +33,12 @@ jobs:
       - name: kb-search tool tests
         working-directory: kb-search/tools
         run: python -m pytest -q -p no:cacheprovider
+      - name: retrospective hook tests
+        working-directory: retrospective/scripts
+        run: python -m pytest -q -p no:cacheprovider
+      - name: Destinations rules are the same in every skill
+        run: |
+          python -c "from pathlib import Path; r = lambda p: Path(p).read_text(encoding='utf-8'); t = r('DESTINATIONS.md'); b = t[t.index('1. Resolve'):].strip(); bad = [s for s in ('critique', 'retrospective', 'handoff', 'close-session', 'groundwork') if b not in r(s + '/SKILL.md')]; assert not bad, bad"
       - name: groundwork lint and selftests
         run: |
           python -I groundwork/tools/lint_skill.py --selftest

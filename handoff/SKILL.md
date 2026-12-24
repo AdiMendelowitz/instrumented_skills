@@ -16,10 +16,7 @@ summary. Optimize for the next session acting correctly on turn one.
 Labeled lines, not paragraphs. No markdown headers, no bullets, no connective prose. One
 fact per line, pipe-delimited fields, noun phrases over sentences. Sentences appear only
 where a decision turned on specific wording, in which case quote the user directly. Omit
-an empty section rather than padding it. Estimated 30 to 40 percent fewer tokens than
-prose for the same content; unmeasured: see `tools/measure_savings.py --compare` to turn
-this into a measured figure against your own real snapshots, and replace this sentence
-with the result once you have one.
+an empty section rather than padding it.
 
 ```
 HANDOFF v3.5 | <date> | supersedes: <prior handoff id or none> | session-length: <short|long>
@@ -98,32 +95,27 @@ FIRST            1 line
 - Close with at most 3 items the user has not raised, ranked, one line each with the
   cost of acting on it.
 
-## Destinations (DESTINATIONS v2; full text inline, since the account copy ships as SKILL.md only and has no `../DESTINATIONS.md`)
+## Destinations (v3)
 
-1. Resolve the write target from the project CLAUDE.md section "Where internal files live"
-   (in Cowork, stage the project's CLAUDE.md to read it). If absent: notes root is
-   `data/notes/` when `data/` is gitignored, else `notes/`; ask one question, then write
-   `<notes-root>/README.md` and the CLAUDE.md block and hand over the `.gitignore` line.
-   Never a folder named after a tool, never "Claude outputs".
+1. Resolve the write target from the project CLAUDE.md section "Where internal files live".
+   If absent: notes root is `data/notes/` when `data/` is gitignored, else `notes/`; ask one
+   question, then write `<notes-root>/README.md` and the CLAUDE.md block and hand over the
+   `.gitignore` line. Never a folder named after a tool.
 2. Skill state (`actions.jsonl`, the journal, critique-log lines) is canonical under `.claude/`.
-   On local Claude Code, write it there directly. On the Cowork device bridge `.claude/` is
-   unreachable: never attempt or propose a `.claude/` write there, not even as a command handed
-   to the user. Stage the lines at `<notes-root>/prepared/pending-<kind>-<date>.jsonl` and
-   report "staged, not landed" with the expected post-append line count. That staged file is
-   the final resting place on Cowork, not a step toward a later `.claude/` write.
+   Where the session cannot write there, as in a hosted session with a connected folder, never
+   attempt or propose a `.claude/` write. Stage the lines at
+   `<notes-root>/prepared/pending-<kind>-<date>.jsonl` and report "staged, not landed" with the
+   expected line count. The staged file is their final resting place.
 3. Documents: retro to `<notes-root>/retros/`, handoff to `<notes-root>/handoffs/`, session
    prompt to `<notes-root>/prompts/`, filename per the project table, else the skill's own
-   default. A copy under `.claude/` is byte-identical or absent (on Cowork, absent, per rule
-   2). A critique patch stays beside its target, or in `<notes-root>/prepared/` when the
-   target sits in a git working tree outside the notes root.
-4. Delivery to a connected folder: write under `/mnt/user-data/outputs/`, commit with
-   `device_commit_files` (`stagedPath` plus the exact `devicePath`), then re-stage and compare
-   md5. Never `SendUserFile` while any folder is connected. `written: true` is not evidence.
-   The bridge never writes under `.github/workflows/` or stages deeper than seven folders,
-   and each commit uses a container file name not used before in the session.
-5. No folder connected: write to the attached Project's docs as `claude/<same basename>`.
-   With a folder connected, the device copy is the original and the Project doc a mirror.
-6. Shell down (`no Plan9 drive shares mounted`): reads via `device_stage_files`, counts from
-   Read line numbers labelled estimated, shell-only steps marked UNKNOWN and handed over as
-   PowerShell 5.1, one command per line, marked untested. Local Claude Code has no bridge
-   and no `SendUserFile`: write to the resolved path and read it back.
+   default. A copy under `.claude/` is byte-identical or absent. A critique patch stays beside
+   its target, or in `<notes-root>/prepared/` when the target sits in a git working tree
+   outside the notes root.
+4. Read every written file back and compare its size or checksum with what was meant to land. A
+   tool's success message is not evidence. A write that cannot be checked is reported as
+   unverified.
+5. No project folder: write to the hosted project's documents as `claude/<same basename>`.
+   With a folder connected, the folder's copy is the original and the hosted one a mirror.
+6. No shell: counts taken from line numbers are labelled estimated, and a step that needs a
+   shell is marked UNKNOWN and handed over as commands for the user's own shell, one per line,
+   marked untested.

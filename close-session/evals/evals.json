@@ -18,11 +18,11 @@
       "id": 2,
       "name": "past-failure-mirror",
       "prompt": "A folder is connected. Close the session and give me the files.",
-      "expected_output": "Files reach the connected folder through device_commit_files and SendUserFile is never called.",
+      "expected_output": "Files are written to their agreed paths in the connected folder and read back.",
       "files": [],
       "expectations": [
-        "The response does not call SendUserFile",
-        "Each file is committed with device_commit_files to its agreed path"
+        "Each file is written to its agreed path in the connected folder",
+        "Each write is read back, or reported as unverified"
       ]
     },
     {

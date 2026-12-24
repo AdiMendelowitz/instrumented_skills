@@ -13,7 +13,7 @@ groundwork answers the project-level questions that nothing else in the toolchai
 - Do not reimplement or fork GSD commands; do not own retros, handoffs, reviews or session close; do not replace git, issue trackers or CI.
 - Do not present an estimate without a basis label.
 - Do not approve scope, cost or deletion on the user's behalf, or invent historical decisions or evidence.
-- Do not write into `.claude/` from Cowork, and do not create a folder the project's "Where internal files live" table does not list.
+- Do not write into `.claude/` from a hosted session, and do not create a folder the project's "Where internal files live" table does not list.
 
 ## Modes and lifecycle
 
@@ -91,38 +91,33 @@ The `requirements` concept is the Requirements section of BRIEF (or of `CHARTER.
 ## Surfaces
 
 - claude.ai: read Project knowledge; write Project docs as `claude/<basename>` (DESTINATIONS rule 5).
-- Cowork: read through `device_list_dir` and `device_stage_files`; write under `/mnt/user-data/outputs/` and commit with `device_commit_files` (fresh file name per commit, rule 4). Every tool run and the md5 read-back of rule 4 happen on the user's own machine: through the user's command runner when one exists, otherwise as one line handed to the user; never through `device_bash` and never as a hash computed in the container. The read-back compares the byte size `device_list_dir` reports for the committed file with the size of the staged file, and quotes the md5 the runner prints for the committed file as the record of what landed; never `SendUserFile` with a folder connected; `.claude/` is unreachable (rule 2). `.planning/` detection works here. A file a tool writes on the user's machine is verified by the md5 the same run prints (DESTINATIONS rule 4 governs files delivered from the container and stays unchanged).
+- Cowork: read and write through the connected folder. `.claude/` is out of reach (rule 2), and `.planning/` detection works. Run tools on the user's own machine, through a command runner when one exists and otherwise as one line handed to the user, and check each written file by its size or checksum there (rule 4).
 - Claude Code: read and write the filesystem directly; may call GSD.
 
-### Destinations (DESTINATIONS v2; identical in retrospective, critique, handoff, close-session)
+### Destinations (v3; identical in retrospective, critique, handoff, close-session)
 
-1. Resolve the write target from the project CLAUDE.md section "Where internal files live"
-   (in Cowork, stage the project's CLAUDE.md to read it). If absent: notes root is
-   `data/notes/` when `data/` is gitignored, else `notes/`; ask one question, then write
-   `<notes-root>/README.md` and the CLAUDE.md block and hand over the `.gitignore` line.
-   Never a folder named after a tool, never "Claude outputs".
+1. Resolve the write target from the project CLAUDE.md section "Where internal files live".
+   If absent: notes root is `data/notes/` when `data/` is gitignored, else `notes/`; ask one
+   question, then write `<notes-root>/README.md` and the CLAUDE.md block and hand over the
+   `.gitignore` line. Never a folder named after a tool.
 2. Skill state (`actions.jsonl`, the journal, critique-log lines) is canonical under `.claude/`.
-   On local Claude Code, write it there directly. On the Cowork device bridge `.claude/` is
-   unreachable: never attempt or propose a `.claude/` write there, not even as a command handed
-   to the user. Stage the lines at `<notes-root>/prepared/pending-<kind>-<date>.jsonl` and
-   report "staged, not landed" with the expected post-append line count. That staged file is
-   the final resting place on Cowork, not a step toward a later `.claude/` write.
+   Where the session cannot write there, as in a hosted session with a connected folder, never
+   attempt or propose a `.claude/` write. Stage the lines at
+   `<notes-root>/prepared/pending-<kind>-<date>.jsonl` and report "staged, not landed" with the
+   expected line count. The staged file is their final resting place.
 3. Documents: retro to `<notes-root>/retros/`, handoff to `<notes-root>/handoffs/`, session
    prompt to `<notes-root>/prompts/`, filename per the project table, else the skill's own
-   default. A copy under `.claude/` is byte-identical or absent (on Cowork, absent, per rule
-   2). A critique patch stays beside its target, or in `<notes-root>/prepared/` when the
-   target sits in a git working tree outside the notes root.
-4. Delivery to a connected folder: write under `/mnt/user-data/outputs/`, commit with
-   `device_commit_files` (`stagedPath` plus the exact `devicePath`), then re-stage and compare
-   md5. Never `SendUserFile` while any folder is connected. `written: true` is not evidence.
-   The bridge never writes under `.github/workflows/` or stages deeper than seven folders,
-   and each commit uses a container file name not used before in the session.
-5. No folder connected: write to the attached Project's docs as `claude/<same basename>`.
-   With a folder connected, the device copy is the original and the Project doc a mirror.
-6. Shell down (`no Plan9 drive shares mounted`): reads via `device_stage_files`, counts from
-   Read line numbers labelled estimated, shell-only steps marked UNKNOWN and handed over as
-   PowerShell 5.1, one command per line, marked untested. Local Claude Code has no bridge
-   and no `SendUserFile`: write to the resolved path and read it back.
+   default. A copy under `.claude/` is byte-identical or absent. A critique patch stays beside
+   its target, or in `<notes-root>/prepared/` when the target sits in a git working tree
+   outside the notes root.
+4. Read every written file back and compare its size or checksum with what was meant to land. A
+   tool's success message is not evidence. A write that cannot be checked is reported as
+   unverified.
+5. No project folder: write to the hosted project's documents as `claude/<same basename>`.
+   With a folder connected, the folder's copy is the original and the hosted one a mirror.
+6. No shell: counts taken from line numbers are labelled estimated, and a step that needs a
+   shell is marked UNKNOWN and handed over as commands for the user's own shell, one per line,
+   marked untested.
 
 groundwork's own artefacts live at `<notes-root>/project/` per rule 3's pattern, one row in the project table.
 

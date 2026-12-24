@@ -83,7 +83,8 @@ and they cannot show that a project governed this way goes better.
 The published text differs from the evaluated text (SKILL.md md5 d67ad07c) in one cell of the
 Delegation table, in one sentence each of the two templates and two profile files, and in
 three project names in the portfolio fixtures, their two eval cases and one trigger case. Each
-change removes the name of a private project, and none of them was evaluated.
+of those changes removes the name of a private project. The rules on where files go were also
+shortened. None of these changes was evaluated.
 
 ## Known limitation
 
