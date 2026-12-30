@@ -72,9 +72,9 @@ flowchart LR
 - `kb-search` reads what the others write. `critique` already reconciles a file against
   its own last log entry, and `kb-search` lets a run ask whether the same root cause fired
   on any *other* file. A retro can check whether a long-horizon action was ever done, and
-  a handoff can search earlier snapshots for what a past session settled. Its own
-  `references/search_policy.md` decides when to grep first and when to escalate to a
-  ranked search.
+  a handoff can search earlier snapshots for what a past session settled. Its
+  `SKILL.md` says to grep first, and `references/search_policy.md` holds the full order of
+  search layers.
 - Every `critique` log entry carries a `counters` block (calls, cap, bytes, output
   characters, a severity histogram, new findings and carried findings) and a top-level
   `promoted` flag. The finance lens in `retrospective` can cite that block as evidence
@@ -110,8 +110,8 @@ A hook runs automatically once it is registered in `settings.json`. The retrospe
 README shows its registration, and `handoff/CLAUDE_md-snippet.md` shows the handoff one.
 The Python tools use the standard library only. CI runs the `handoff`, `kb-search` and
 `retrospective` test suites and the `groundwork` self-tests on every push, on Linux and Windows with Python 3.12,
-3.13 and 3.15, and you can run the test suites with `python -m pytest -q` in each `tools/` folder and in
-`retrospective/scripts/`.
+3.13 and 3.15, and you can run the test suites with `python -m pytest -q` in `handoff/tools/`, `kb-search/tools/`
+and `retrospective/scripts/`.
 `close-session/tools/test-run-cleanup.ps1` is a manual fixture for Windows PowerShell 5.1 only, not run in CI:
 `powershell -NoProfile -ExecutionPolicy Bypass -File close-session\tools\test-run-cleanup.ps1 -Work <new folder>`.
 

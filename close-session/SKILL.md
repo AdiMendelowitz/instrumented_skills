@@ -4,7 +4,7 @@ description: "Closes a working session: adversarial retrospective, critique to c
 allowed-tools: Read, Write, Glob, Grep, Task, Bash
 ---
 
-PROTOCOL: close-session v1.18
+PROTOCOL: close-session v1.19
 SLUG: the project or piece of work this session was about; take it from what the user names, or
 from the working directory's own name, or from the piece of work under discussion if the
 session scoped to one bounded thing rather than the whole project (`<project>-<topic>`). If none
@@ -81,10 +81,18 @@ With a registry, run groundwork `status` on the project before Phase 1 (the `gro
 on any surface, `/groundwork status` on Claude Code). It reads PLAN in the same turn, computes
 position, variance and the estimation ratio from the dates it reads, and refreshes STATUS.md,
 which needs no approval. Where the groundwork skill ships `tools/status_check.py`, run it first
-(`python -I <skill>/tools/status_check.py --project <notes-root>/project --today <date>`), quote
-its summary and DIFF lines, and write the levels it gives; a level computed by hand that
-disagrees with it is reported as a disagreement, never written over it.
-Quote its position and variance in one line: Phase 1 takes that line
+(`<python> -I <skill>/tools/status_check.py --project <notes-root>/project --today <date>`, where
+`<python>` is `py -3` on Windows and `python3` elsewhere), quote its summary and DIFF lines, and
+write the levels it gives; a level computed by hand that disagrees with it is reported as a
+disagreement, never written over it.
+Where this session has no shell on the user's machine, as in a hosted session, hand the command over
+with the paths taken from the user's folder mapping, marked untested; where no folder is connected,
+leave `<python>` (give both forms), `<skill>` and `<notes-root>` as named placeholders and say so.
+Continue to Phase 1 without waiting; until its output is pasted back, write no level to STATUS.md
+and report the levels as not computed.
+Quote the position and variance groundwork `status` computed in one line, adding "levels not
+computed" and listing the handed-over command as UNVERIFIED in the handoff where the tool did
+not run: Phase 1 takes that line
 as a Fact and Phase 3 copies it into the handoff STATE, so the next session opens on measured
 status rather than a recollection of it.
 
@@ -95,6 +103,16 @@ user's decision in a later turn, never a by-product of closing a session. If `gr
 installed, skip this phase in one line.
 
 ## Phase 1: Retrospective (adversarial)
+
+Where no capture hook ran in this session (a hosted session, or a machine where it is not
+installed), first write one `decision` line to `.claude/retro-log/journal/<SLUG>.jsonl`, staged per
+Destinations rule 2 (rule 5 where no folder is connected) where `.claude/` cannot be written, for
+each choice the user made this session that is not yet journalled. It uses `retrospective`'s journal
+schema: `ts`, `slug` (this SLUG), `type`, `txt`, `expect`, `links`, `sid`, `src` (`manual`). Set
+`expect` to the outcome the user stated at the time, else null; do not ask for it now, since that
+would be hindsight; a decision written with null `expect` is reviewed as unresolved. The
+retrospective reads them as journal lines, but since they are written at close and not at the
+decision point, R1's friction test treats them as absent.
 
 Run `/retrospective run <SLUG>`, or walk its RUN-mode phases inline if the skill isn't directly
 invocable here. Tier by `retrospective`'s own journal-line count, except: force its T3
@@ -239,8 +257,8 @@ by hand.
 ## Phase 4: Next-session start prompt
 
 Build the next-session prompt, the saved file that the start message below points the next
-session at, in a STEP-numbered shape (`TARGET` / `PURPOSE` / `BUDGET` / `STEP 0..N`). The point
-of this phase is that a session with zero memory of this one has to be able to execute it
+session at, in a STEP-numbered shape (`TARGET` / `PURPOSE` / `BUDGET` / `STEP 0..N`, template in
+`references/session-start-template.md`). The point of this phase is that a session with zero memory of this one has to be able to execute it
 without guessing what "the way I always plan" means, so spell out the approach rather than
 pointing back at it:
 
@@ -271,13 +289,7 @@ regardless of critique's normal tier-based lens cap, since that full lens set is
 built to review this kind of document with. Same shared 2-round cap as every other loop in this
 skill: apply what round 1 finds, run round 2 to confirm the patch didn't introduce a new issue
 and to catch what round 1 missed, then stop, converged or not, listing anything still open as a
-one-line backlog item inside the prompt itself rather than dropping it silently. Two rounds is
-the point of diminishing returns for this pass, for the same reason the whole chain shares one
-cap (`references/design-rationale.md`, "Why every convergence loop shares one 2-round cap"):
-round 1 catches the real structural and factual
-defects, round 2 catches genuine misses or patch regressions, and a third round overwhelmingly
-re-litigates cosmetic items or starts manufacturing findings to have something to report, which
-is exactly what `critique`'s own "a zero-finding run must stay reachable" rule exists to prevent.
+one-line backlog item inside the prompt itself rather than dropping it silently.
 
 Before printing, confirm every file path the prompt names resolves via an absolute-path read or
 listing rather than a path recalled from earlier in this session; a path that fails resolution
@@ -287,7 +299,7 @@ gets corrected or flagged, never printed unchecked.
 
 The critiqued prompt lives in its saved file; what the user pastes to open the next session is a
 short start message that points at that file, one line per entry. Line 1 runs the prompt through the planning skill you open sessions with, where
-one is installed, with the saved prompt's full absolute path as the user's own machine names it (for a connected folder, the device path such as
+one is installed (`groundwork` is not one, it has no `run` mode), with the saved prompt's full absolute path as the user's own machine names it (for a connected folder, the device path such as
 `C:\Users\<name>\...\notes\prompts\<file>.md`, never a container or `/mnt/` path). Each further
 line is one of the prompt's `START LINES`, written exactly as the prompt matches it, in the order
 the prompt lists them:
@@ -297,6 +309,9 @@ the prompt lists them:
 <START LINE 1, for example APPROVE change CR-1>
 <START LINE 2, for example RUN tests: yes>
 ```
+
+A start line never holds a blank or bracketed value for the user to fill in: look the value up at
+close, or have the prompt ask for it as one question.
 
 Under the block, one line names the default each start line takes when the user leaves it out.
 With `START LINES: none` the start message is the single run line. Where no planning skill is

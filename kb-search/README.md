@@ -11,7 +11,7 @@ standard library only.
 
 | | |
 |---|---|
-| Protocol | v1.1 |
+| Protocol | v1.2 |
 | Run it with | `/kb-search`, or `python tools/search.py` from another skill |
 | Method | BM25 ranking with a JSON index cache, which loads without running any code |
 | Tests | 69, run with `python -m pytest -q` in `tools/` |
@@ -27,18 +27,17 @@ python ~/.claude/skills/kb-search/tools/search.py --root .claude --domain retro-
 `--root` holds your corpora and `--domain` names the subdirectory to search, so the corpus
 indexed is `<root>/<domain>`. Both are explicit because the skill never guesses which
 project is active, and corpora live in different places (a retro journal under a project's
-own `.claude/`, a handoff archive under `~/.claude/`). The second command, run from a
+own `.claude/`, handoffs under its notes folder). The second command, run from a
 project root, searches that project's retro journals and returns ranked chunks as JSON. The
 index builds on the first search and is cached beside the corpus.
 
 ## Search policy
 
 > [!WARNING]
-> kb-search defers one decision to `references/search_policy.md`, which is when to reach
-> for it at all. That file is the gating rule (grep first, and escalate to kb-search only
-> when grep is insufficient). Without it the skill gets reached for reflexively, which is
-> the failure it is most exposed to, so keep the file in the folder when you copy or adapt
-> the skill.
+> Grep first, and escalate to kb-search only when grep is insufficient. Being called where
+> grep would have answered is the failure this skill is most exposed to. `SKILL.md` states the
+> rule, and `references/search_policy.md` holds the full order of search layers with its
+> sources.
 
 ## What the tools do
 

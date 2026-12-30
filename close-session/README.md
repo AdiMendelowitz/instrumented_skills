@@ -9,7 +9,7 @@ in a step-numbered shape that a session with no memory of this one can execute.
 
 | | |
 |---|---|
-| Protocol | v1.18, phases 1 to 4, one shared cap of two convergence rounds |
+| Protocol | v1.19, phases 1 to 4, with Phase 0 on groundwork projects and a cleanup sweep, one shared cap of two convergence rounds |
 | Run it with | `/close-session` |
 | Works with | `retrospective`, `critique` and `handoff`; where one is missing, that phase runs inline at reduced quality and the close says so |
 | Toolkit | `tools/run-cleanup.ps1` and its fixture test `tools/test-run-cleanup.ps1`, a manual fixture for Windows PowerShell 5.1 only, not run in CI (`powershell -NoProfile -ExecutionPolicy Bypass -File tools\test-run-cleanup.ps1 -Work <new folder>`), for the cleanup sweep; the handoff checks use `handoff/tools/measure_savings.py`, so install `handoff` for them |

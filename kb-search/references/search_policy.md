@@ -12,7 +12,7 @@ its layer order:
 
 | File | Reference |
 |---|---|
-| `kb-search/SKILL.md` | § When to use it: defers the grep-vs-kb-search decision here |
+| `kb-search/SKILL.md` | § When to use it: states the grep-first rule and points here for the full layer order |
 | `critique/SKILL.md` | § P1 tool gating: its existing graphify/GSD gate generalises to this order |
 
 **This file is canonical for which layer to search with. It says nothing about

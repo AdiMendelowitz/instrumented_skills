@@ -6,7 +6,7 @@ Document template for RUN mode. Sections appear in this order; an empty section 
 RETRO v1.2 | <slug> | <period start> to <period end> | tier T<n> | supersedes: <prior retro filename or none>
 
 ## Frame
-Scope, purpose, panel composition, data sources read. 4 lines maximum.
+Scope, purpose, panel composition, data sources read, word count against the tier cap. 4 lines maximum.
 
 ## Prior actions (R0)
 | id | action | horizon | verdict | note |

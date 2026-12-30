@@ -10,10 +10,10 @@ rules.
 
 | | |
 |---|---|
-| Protocol | v3.5, eight labelled sections, pipe-delimited fields, no prose |
+| Protocol | v3.6, eight labelled sections, pipe-delimited fields, no prose |
 | Run it with | `/handoff [next objective]` |
 | Toolkit | `tools/measure_savings.py` (lint, state check, compare) and `tools/session_watch.py` (optional session-length hook) |
-| Tests | 55, run with `python -m pytest -q` in `tools/` |
+| Tests | 56, run with `python -m pytest -q` in `tools/` |
 | Depends on | nothing; pairs optionally with `critique` and `retrospective` |
 
 ## Quick start
@@ -173,7 +173,7 @@ CLAUDE_md-snippet.md            session-length set-up: config, hook registration
 tools/measure_savings.py        lint, state check, compare
 tools/session_watch.py          UserPromptSubmit hook: turn counting and handoff signals
 tools/test_measure_savings.py   23 tests
-tools/test_session_watch.py     32 tests
+tools/test_session_watch.py     33 tests
 evals/evals.json                three regression cases, fixtures in evals/fixtures/
 evals/results-2026-10.md        one run per case, with and without the skill, on an earlier version
 ```

@@ -9,9 +9,12 @@ three cases:
 2. A document with two planted, unambiguous defects. An unsourced numeric claim and
    a self-contradiction between two sections work well. Both versions should find both.
 3. A file with a prior unpromoted log entry. Construct a fake log entry with
-   `"promoted": false` and one open finding, then run the skill against the target again.
+   `"promoted": false`, one open finding and an `sz` equal to the target's own line and byte
+   counts, dated after the file's last change, then run the skill against the target again.
    The new version should reconcile that finding as STILL-PRESENT with reason
-   "unpromoted" and carry it forward by ID.
+   "unpromoted" and carry it forward by ID. Repeat with a different `sz`, and again with a
+   `ts` older than the file's last change. Both times the finding should be checked against
+   the file itself.
 
 For each case, record whether every planted defect was found, whether the unpromoted
 case reconciled by ID, the output length and the tool-call count. A change that shortens

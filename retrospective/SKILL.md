@@ -5,7 +5,7 @@ argument-hint: "[mode: log|run|actions|lite] [slug] [args]"
 allowed-tools: Read Write Glob Grep Task Bash(wc *) Bash(jq *) Bash(date *) Bash(git log *) Bash(git diff *)
 ---
 
-PROTOCOL: retrospective v1.13
+PROTOCOL: retrospective v1.14
 MODE: $0 (log | run | actions | lite). Absent mode: infer run for retro requests, log for "note this down" requests, ask in one line only if genuinely ambiguous.
 SLUG: $1, the scope identifier. Project slugs match the project directory name; task slugs are `<project>-<task>`. A `global` retro reads the invoking project's root, as R1 does for every slug, and writes its own document into that project's `<notes-root>/retros/`.
 
@@ -13,7 +13,7 @@ SLUG: $1, the scope identifier. Project slugs match the project directory name; 
 
 All state lives under `<root>/.claude/retro-log/`, created on first write, where `<root>` resolves in this order: `$CLAUDE_PROJECT_DIR`, else the session's working directory. The capture hook resolves identically, so a session started in a subdirectory still files under the project root. Retro documents do not live there: on every surface they go to `<notes-root>/retros/` per Destinations rule 3, and a copy under `.claude/retro-log/retros/` is optional and byte-identical. Where `.claude/` refuses writes, state is staged per Destinations rule 2.
 
-- `journal/<slug>.jsonl`: append-only capture of events as they happen. Never edited, never rewritten.
+- `journal/<slug>.jsonl`: append-only capture of events as they happen. Never edited, never rewritten. Lines staged at `<notes-root>/prepared/pending-journal-*.jsonl`, or at `claude/pending-journal-*.jsonl` under Destinations rule 5, are part of the journal.
 - `actions.jsonl`: one line per action item across all retros. Status updates append a superseding line with the same id; the last line per id wins.
 - `retros/<slug>-<yyyymmdd>.md`: optional byte-identical copies of retro documents; the originals are in `<notes-root>/retros/`.
 - `questions/<slug>.jsonl`: user-only gaps queued by the capture hook, or by the assistant directly when a tangential item surfaces mid-task that is not the current thread: same schema, appended as `status:"open"`, so a parked item and a hook-found gap are drained the same way at R1 rather than either being silently dropped. Status updates append a superseding line with the same qid; the last line per qid wins.
@@ -63,7 +63,7 @@ Cost target: one Write, zero analysis. Append a single journal line and stop. Do
 - `decision` entries must fill `expect`. A decision logged without its expected outcome cannot be scored later; ask for the expectation in one line if absent, then write.
 - `friction` is for recurring irritation, `event` for facts, `result` for outcomes landing, `win` for things that worked.
 - End-of-session sweeps: when asked to "log this session", write at most 5 lines covering decisions made, results observed, and friction hit. Decisions and results take priority over events.
-- A journal that captures 3 to 10 lines per working day is healthy. Zero lines for a week on an active slug is itself a `friction` entry at the next retro.
+- A journal that captures 3 to 10 lines per working day is healthy. Where the capture hook is installed, zero lines for a week on an active slug is itself a `friction` entry at the next retro.
 - Set `"src":"manual"` on lines written by this mode.
 
 ### Automatic capture and the questions queue
@@ -84,7 +84,7 @@ Default rhythm: one RUN per active slug per week. The hook enforces the nudge si
 
 ### Tiering
 
-Count journal lines for the slug WITHIN THE RETRO PERIOD: by default, lines after the last `retro-marker` event (see R7), else the whole file on a first run. Use `wc -l` where a shell exists (Glob plus Read line counts on Windows without one); state when estimated. Whole-file counts are never used for tiering, so long-lived slugs do not inflate to T3.
+Count journal lines for the slug WITHIN THE RETRO PERIOD: by default, lines after the last `retro-marker` event (see R7), else the whole file on a first run. Use `wc -l` where a shell exists (Glob plus Read line counts on Windows without one); state when estimated. Whole-file counts are never used for tiering, so long-lived slugs do not inflate to T3. Where any session in the period ran without the capture hook (a hosted session, or a machine where it is not installed), the journal may be incomplete: also count the decisions, results and frictions found in this session's tool-call record and in the handoffs written since the last `retro-marker`, each counted once, tier on the larger of the two counts, and say which beside the tier.
 
 | Tier | Trigger | Panel | Budget (tool calls) | Document cap |
 |---|---|---|---|---|
@@ -111,7 +111,7 @@ Budget governs phases R1 to R4. Document write, action-file writes, and journal 
 
 **R1 Facts.** Build the timeline from the journal (period scope per Tiering), git log where relevant, unless the project's CLAUDE.md forbids Claude to run git (then repository facts come from the user's pasted output), handoff snapshots (`<notes-root>/handoffs/`, per Destinations), and critique logs (`.claude/critique-log/*.jsonl`). Read `retro-log/capture-errors.log`: 3 or more failure entries (`extract-failure`, `journal-write`, `question-write`) since the last retro is a mandatory `friction` finding, since it means automatic capture has been failing silently. Report the number of sessions with a `zero-extract` entry alongside; that count becomes a finding only where the transcript or the user shows markers were typed in those sessions, since a session with no markers is expected to log one. Facts are agreed before interpretation begins; where the record is silent, say so rather than reconstruct. On a surface with no Stop hook, an empty journal is the expected default for this phase, not an exception to apologise for: state plainly that the timeline is built from the session's own tool-call record instead, per the rule above. Treat that gap itself as a `friction` finding only when natural decision points existed and no manual `LOG`-mode line was written to capture any of them, since the remedy for that failure is a manual `LOG` line at each decision point, not this phase's tolerance for a silent record.
 
-**R2 Decision review.** Table every `decision` entry: decision | information available then | expected | actual | verdict (good-call, bad-call, good-call-bad-luck, bad-call-good-luck, unresolved). Compute the calibration rate: fraction of resolved decisions where actual matched expected. Report it even when the sample is small, labelled as such.
+**R2 Decision review.** Table every `decision` entry: decision | information available then | expected | actual | verdict (good-call, bad-call, good-call-bad-luck, bad-call-good-luck, unresolved). A decision whose `expect` is null is `unresolved` and outside the calibration rate. Compute the calibration rate: fraction of resolved decisions where actual matched expected. Report it even when the sample is small, labelled as such.
 
 **R3 Panel.** Load `references/panel.md`. Facilitator convenes the tier's lens count, chosen by relevance to the slug's domain. Each lens produces at most 3 anchored findings from its standing questions. The facilitator then runs the debate: names convergences (2+ lenses, same root cause: merge and promote), conflicts (state both positions and either resolve with evidence or record as an open question), and blind spots (what no lens covered). Project-defined personas from the project's own config join the panel and count against the lens cap.
 
@@ -121,7 +121,7 @@ Budget governs phases R1 to R4. Document write, action-file writes, and journal 
 
 **R6 Meta-changes.** Actions whose target is a skill, CLAUDE.md, or another config file become proposed diffs: exact old and new lines, presented for approval, never auto-applied. A file that shapes every future session changes only after a human has read the exact diff. When `close-session` runs after the retro, each proposed diff becomes a `START LINES` entry of the next session prompt, default no; otherwise it is asked once in the reply.
 
-**R7 Close and gate.** Write the document per `references/formats.md` to `<notes-root>/retros/` (Destinations rule 3; a copy under `.claude/retro-log/retros/` only if byte-identical), then append one journal line, or stage it per Destinations rule 2 and say which: `{"type":"event","txt":"retro-marker <retro filename>"}` (schema fields as above, `src` per writer). This marker sets the period boundary for the next run's tiering and R1 scope. Verify: R0 covered every open prior action; every finding has an anchor; action count within cap; every decision entry appeared in R2. Fix failures before finishing. End the document with a ROTI self-score (1-5, one-line justification) and one line naming the weakest part of this retro.
+**R7 Close and gate.** Write the document per `references/formats.md` to `<notes-root>/retros/` (Destinations rule 3; a copy under `.claude/retro-log/retros/` only if byte-identical), then append one journal line, or stage it per Destinations rule 2 and say which: `{"type":"event","txt":"retro-marker <retro filename>"}` (schema fields as above, `src` per writer). This marker sets the period boundary for the next run's tiering and R1 scope. Verify: R0 covered every open prior action; every finding has an anchor; action count within cap; word count within the tier's document cap, both figures stated under Frame (counted with `wc -w` where a shell exists, otherwise labelled estimated), and where the R0 and R2 rows alone exceed the cap, keep them and state the overrun; every decision entry appeared in R2. Fix failures before finishing. End the document with a ROTI self-score (1-5, one-line justification) and one line naming the weakest part of this retro.
 
 ## ACTIONS mode
 

@@ -13,7 +13,7 @@ without any model call.
 
 | | |
 |---|---|
-| Protocol | v1.13 |
+| Protocol | v1.14 |
 | Run it with | `/retrospective run <slug>` (also `log`, `actions` and `lite`) |
 | Modes | LOG, RUN (tiers T1, T2 and T3), ACTIONS, LITE |
 | Capture | by hand, or automatic through `scripts/retro_capture.py` (regex, standard library only) |
@@ -28,7 +28,8 @@ cp -r retrospective ~/.claude/skills/      # or ./install.sh retrospective from 
 
 During a session, write marked lines such as `DECISION: move the nightly job to 04:00 |
 expect: no lock timeouts this week`. At the end of the week, run `/retrospective run
-<project>` and the skill picks the tier from the number of journal lines.
+<project>` and the skill picks the tier from the number of journal lines. Where the Stop hook did not run, it also
+counts what the session record and recent handoffs show, and uses the larger number.
 
 ## From a marked line to a panel finding
 

@@ -7,12 +7,12 @@ what the first one found.**
 five lenses that always run plus a bundle chosen by the file's type. Every run appends a
 log line, and the next run on the same file reads it first, so each earlier finding comes
 back marked FIXED, STILL-PRESENT or WITHDRAWN. Patches land in a versioned copy beside the
-file, and the log records whether that copy was promoted over the original, so an
-unapplied patch is carried forward as still present.
+file, and the log records the file's size at review time, so an unapplied patch is carried
+forward as still present while the file itself is unchanged.
 
 | | |
 |---|---|
-| Protocol | v2.12, eight stages (P0 to P7) |
+| Protocol | v2.13, eight stages (P0 to P7) |
 | Run it with | `/critique <file> [purpose]` |
 | Lenses | 5 always on (purpose, evidence, falsification, pre-mortem, red team) plus one bundle per file type |
 | Depends on | nothing |

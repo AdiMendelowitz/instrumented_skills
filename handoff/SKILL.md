@@ -5,7 +5,7 @@ argument-hint: [next-objective]
 allowed-tools: Read Write Glob Bash(wc *)
 ---
 
-PROTOCOL: handoff v3.5
+PROTOCOL: handoff v3.6
 OBJECTIVE: $ARGUMENTS
 
 Write a state snapshot for the next conversation. This is a resumption artifact, not a
@@ -19,7 +19,7 @@ where a decision turned on specific wording, in which case quote the user direct
 an empty section rather than padding it.
 
 ```
-HANDOFF v3.5 | <date> | supersedes: <prior handoff id or none> | session-length: <short|long>
+HANDOFF v3.6 | <date> | supersedes: <prior handoff id or none> | session-length: <short|long>
 OBJ: <next objective, one line>
 STATE            <=8 lines, paths first, then installs, then running processes
   <path> | v<x> | <n>L <n>B | <purpose, 6 words max>
@@ -67,11 +67,6 @@ FIRST            1 line
   both, use the session alone.
 - FIRST must be executable without a clarifying question. If it is not, the snapshot
   failed to transfer enough state; revise before finishing.
-- Next-session prompt: when the project holds `<notes-root>/prompts/SESSION_PROMPT_SKELETON.md`,
-  instantiate the next session's prompt from it, filling every field or writing it as
-  `not applicable: <reason>`, never by copying or patching the previous prompt. Write it to
-  `<notes-root>/prompts/` per Destinations rule 3, name it in FIRST, and run the critique
-  skill on it with the snapshot's OBJ as purpose.
 - Prefer writing the snapshot before the session's final turns. Recall is worst exactly
   where this protocol is usually invoked, so a snapshot written around two-thirds through
   and updated at close beats one authored entirely at the end. Where a session-length
@@ -89,9 +84,8 @@ FIRST            1 line
 - Also invoke `retrospective`'s LITE mode on this snapshot when a paired `retrospective`
   skill is installed and either PATTERN is non-empty or a `.claude/critique-log/` entry
   for this target shows a finding recurring across two or more runs: these are the two
-  signals `retrospective`'s own trigger test names. Pass the slug this handoff resolved
-  to under Destinations rule 3. Skip in one line, naming which signal was absent, when
-  neither fires.
+  signals `retrospective`'s own trigger test names. Pass the project directory name as
+  the slug. Skip in one line, naming which signal was absent, when neither fires.
 - Close with at most 3 items the user has not raised, ranked, one line each with the
   cost of acting on it.
 
