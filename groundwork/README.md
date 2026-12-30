@@ -65,7 +65,7 @@ the format and the rule for adding a profile.
 ## Evaluation
 
 Every number in this section is cited from [`evals/results-2026-11.md`](evals/results-2026-11.md)
-and was measured on the author's Windows machine between 2026-11-24 and 2026-11-30. A clone
+and was measured on my Windows machine between 2026-11-24 and 2026-11-30. A clone
 of this repository does not reproduce them, since the runs need a Claude model.
 
 - Eval 32 (failure entries, two runs per arm): 6 of 6 expectations in both runs with the

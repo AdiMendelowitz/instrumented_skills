@@ -1,6 +1,6 @@
 # groundwork evaluation results, November 2026
 
-Versions 0.9.0 to 0.9.2, measured on the author's Windows machine between 2026-11-24 and
+Versions 0.9.0 to 0.9.2, measured on my Windows machine between 2026-11-24 and
 2026-11-30. The runs used Claude Sonnet as the runner and need a Claude model to repeat, so a
 clone of this repository reproduces the tool self-tests and the lint gate and none of the
 model runs. Each eval case that shipped is in [`evals.json`](evals.json) under its id. Eval 34

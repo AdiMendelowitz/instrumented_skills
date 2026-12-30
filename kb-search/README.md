@@ -72,7 +72,7 @@ otherwise outrank real content.
 
 ## Evaluation
 
-On 2026-11-22, on 24 questions over 257 files of the author's own notes, kb-search placed the
+On 2026-11-22, on 24 questions over 257 files of my own notes, kb-search placed the
 answer's section in its top 5 for 19 questions and grep for 15 (recall@5 0.792 against 0.625),
 and returned a mean of 829 tokens per question against 183,154 for an unranked grep of every
 content word, which is a ceiling on grep's cost and no typical saving. The notes are private,

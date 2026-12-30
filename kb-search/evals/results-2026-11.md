@@ -1,6 +1,6 @@
 # kb-search evaluation results, November 2026
 
-kb-search against grep, measured on 2026-11-22 on the author's own notes. The notes are
+kb-search against grep, measured on 2026-11-22 on my own notes. The notes are
 private, so a clone of this repository cannot repeat the run. It can check the scorer with
 `python tools/eval_kb.py --selftest` and confirm that `tools/index.py` and `tools/search.py`
 are the files the run used, by md5.
