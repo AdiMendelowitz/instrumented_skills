@@ -71,9 +71,11 @@ exit code is 0 whatever it finds.
 
 ## What has been measured
 
-Compared with a plain prompt on 12 packages, the reader raised fewer false alarms and found
-slightly fewer planted comments: 15 weak findings against 43, and 8.3 of 10 planted comments
-against 9.0. A proxy that shortens text was on, which may understate the reader.
+Compared with a plain prompt on 12 packages, the reader raised fewer false alarms (15 weak findings
+against 43) but also found fewer planted comments (8.3 of 10 against 9.0). Each package was read
+once per setup, and a Claude model judged the findings without knowing which prompt had produced
+them. A tool that shortens text was on and affected the reader's runs more often, so it may have
+changed both results in either direction.
 
 Planted false comments show whether the reader paid attention. They don't show how many real
 mistakes it finds, and that hasn't been measured. The runs and their limits are in
