@@ -1,147 +1,112 @@
-# instrumented_skills
+<h1>
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/art/hero-phone-dark.svg">
+    <source media="(max-width: 600px)" srcset="docs/art/hero-phone-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/art/hero-dark.svg">
+    <img src="docs/art/hero-light.svg" alt="instrumented_skills. A folded crane carries six skills, one on each part: critique, retrospective, handoff, kb-search, close-session and groundwork. The seventh, claims-check, is a folded speech bubble that stands apart." width="100%">
+  </picture>
+</h1>
 
 [![ci](https://github.com/AdiMendelowitz/instrumented_skills/actions/workflows/ci.yml/badge.svg)](https://github.com/AdiMendelowitz/instrumented_skills/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-**Six Claude Code skills that write their state to disk and read it back before acting,
-so the next session starts from what the last one settled.**
+**Six Claude Code skills that work from a written record of earlier sessions, and a seventh that checks code comments.**
 
-Work that spans many sessions loses its decisions. A week later, a plan that was only
-proposed reads exactly like one that was agreed, and a defect found on Monday gets found
-again on Thursday. Each skill here covers one place where that happens (a review, a
-retrospective, a handoff, a search, the end of a session and the project's own plan) and fixes it the same way,
-with a log that the next run reads first.
+Without a record, a plan that was only proposed soon reads like one that was agreed, and a defect found on Monday is found again on Thursday.
+
+[Quick start](#quick-start) · [The skills](#the-skills) · [How they connect](#how-they-connect) · [The rules](#the-rules-they-follow) · [Where files go](#where-files-go) · [Reference](docs/REFERENCE.md)
 
 ## Quick start
+
+On macOS or Linux:
 
 ```bash
 git clone https://github.com/AdiMendelowitz/instrumented_skills
 cd instrumented_skills
-./install.sh                    # macOS and Linux: copies all six skills to ~/.claude/skills/
+./install.sh
 ```
+
+On Windows, in PowerShell:
 
 ```powershell
-.\install.ps1                   # Windows
+git clone https://github.com/AdiMendelowitz/instrumented_skills
+cd instrumented_skills
+powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-Then open Claude Code in any project and run `/critique README.md`. Run it a second time
-after you change the file, and the review starts from the first run's log.
+Open Claude Code in any project and run `/critique README.md`. Change the file, run it again, and the second review starts from the first one's log.
+
+The Python tools need Python 3.10 or later, and claims-check needs 3.12.
 
 ## The skills
 
-| Skill | What it does | Run it with |
-|---|---|---|
-| [`critique`](critique/) | Reviews one file through a fixed set of lenses and logs every finding. The next run on the same file reads that log first and marks each finding fixed, still present or withdrawn. | `/critique <file> [purpose]` |
-| [`retrospective`](retrospective/) | Turns a journal of marked lines into a retro where every finding needs a quote, a line or a named absence behind it. Capture is typed by hand or runs from a Stop hook. | `/retrospective run <slug>` |
-| [`handoff`](handoff/) | Writes an end-of-session snapshot in eight labelled sections that keep decisions apart from suggestions, with a linter that checks the snapshot. | `/handoff [next objective]` |
-| [`kb-search`](kb-search/) | Ranks the logs, journals and snapshots the other three write with BM25, using the Python standard library and no model call. | `/kb-search` |
-| [`close-session`](close-session/) | Runs retrospective, critique and handoff as one end-of-session pipeline, then writes the prompt that opens the next session. | `/close-session` |
-| [`groundwork`](groundwork/) | Plans, audits and governs a project in files (brief, plan, risks, decisions, status and a portfolio across projects) and recomputes its status from those files before it reports. | `/groundwork <request>` |
+<p>
+  <a href="critique/"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/art/card-critique-phone-dark.svg"><source media="(max-width: 600px)" srcset="docs/art/card-critique-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="docs/art/card-critique-dark.svg"><img src="docs/art/card-critique-light.svg" alt="critique: reviews a file and rechecks its last findings"></picture></a>
+  <a href="retrospective/"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/art/card-retrospective-phone-dark.svg"><source media="(max-width: 600px)" srcset="docs/art/card-retrospective-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="docs/art/card-retrospective-dark.svg"><img src="docs/art/card-retrospective-light.svg" alt="retrospective: turns a journal into lessons with evidence"></picture></a>
+  <a href="handoff/"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/art/card-handoff-phone-dark.svg"><source media="(max-width: 600px)" srcset="docs/art/card-handoff-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="docs/art/card-handoff-dark.svg"><img src="docs/art/card-handoff-light.svg" alt="handoff: keeps decisions apart from suggestions"></picture></a>
+  <a href="kb-search/"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/art/card-kb-search-phone-dark.svg"><source media="(max-width: 600px)" srcset="docs/art/card-kb-search-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="docs/art/card-kb-search-dark.svg"><img src="docs/art/card-kb-search-light.svg" alt="kb-search: ranks past logs without a model call"></picture></a>
+  <a href="close-session/"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/art/card-close-session-phone-dark.svg"><source media="(max-width: 600px)" srcset="docs/art/card-close-session-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="docs/art/card-close-session-dark.svg"><img src="docs/art/card-close-session-light.svg" alt="close-session: closes a session and writes the next prompt"></picture></a>
+  <a href="groundwork/"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/art/card-groundwork-phone-dark.svg"><source media="(max-width: 600px)" srcset="docs/art/card-groundwork-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="docs/art/card-groundwork-dark.svg"><img src="docs/art/card-groundwork-light.svg" alt="groundwork: plans a project and recomputes its status"></picture></a>
+  <a href="claims-check/"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/art/card-claims-check-phone-dark.svg"><source media="(max-width: 600px)" srcset="docs/art/card-claims-check-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="docs/art/card-claims-check-dark.svg"><img src="docs/art/card-claims-check-light.svg" alt="claims-check: finds comments that the code contradicts"></picture></a>
+</p>
 
-Each skill works on its own. The reasoning behind them, one post per skill, is on the
-blog: [Skills That Remember](https://blog.adimendelowitz.dev/skills/intro.html).
+Each skill works on its own.
 
-## How the skills connect
+> [!IMPORTANT]
+> One step of claims-check sends your Python files to the model provider behind your Claude Code login.
 
-Three skills write durable records (critique logs, retro journals and handoff snapshots),
-and `kb-search` is the shared way to read them back. Solid arrows are records written and
-read later, and dashed arrows are trigger signals. Orange nodes write records and the blue
-node reads them.
+The thinking behind the first six is on the blog, in [Skills That Remember](https://blog.adimendelowitz.dev/skills/intro.html).
 
-```mermaid
-flowchart LR
-    critique -->|log + counters| kb[kb-search]
-    retrospective -->|journal| kb
-    handoff -->|snapshots| kb
+## How they connect
 
-    critique -->|counters block| retrospective
+<p>
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/art/loop-phone-dark.svg">
+    <source media="(max-width: 600px)" srcset="docs/art/loop-phone-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/art/loop-dark.svg">
+    <img src="docs/art/loop-light.svg" alt="The loop: read the last log, do the work, write the log. The next session starts by reading that log." width="100%">
+  </picture>
+</p>
 
-    handoff -.->|flags review due| critique
-    critique -.->|may trigger LITE| retrospective
-    handoff -.->|may trigger LITE| retrospective
+Solid red arrows are records. Dashed blue arrows are signals.
 
-    classDef writer fill:#E69F00,stroke:#8a5f00,stroke-width:2px,color:#000
-    classDef hub fill:#56B4E9,stroke:#1b6d99,stroke-width:2px,color:#000
-    class critique,retrospective,handoff writer
-    class kb hub
-```
+<p>
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/art/connect-phone-dark.svg">
+    <source media="(max-width: 600px)" srcset="docs/art/connect-phone-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/art/connect-dark.svg">
+    <img src="docs/art/connect-light.svg" alt="How six of the skills connect. Records: critique sends its log, retrospective its journal and handoff its snapshots to kb-search, and critique sends its run counts to retrospective. Signals: handoff asks critique for a review, and critique and handoff may start a short retrospective." width="100%">
+  </picture>
+</p>
 
-<details>
-<summary>How each connection works</summary>
+## The rules they follow
 
-- `kb-search` reads what the others write. `critique` already reconciles a file against
-  its own last log entry, and `kb-search` lets a run ask whether the same root cause fired
-  on any *other* file. A retro can check whether a long-horizon action was ever done, and
-  a handoff can search earlier snapshots for what a past session settled. Its
-  `SKILL.md` says to grep first, and `references/search_policy.md` holds the full order of
-  search layers.
-- Every `critique` log entry carries a `counters` block (calls, cap, bytes, output
-  characters, a severity histogram, new findings and carried findings) and a top-level
-  `promoted` flag. The finance lens in `retrospective` can cite that block as evidence
-  when it anchors a cost finding.
-- `retrospective` has a LITE path that a review or handoff skill can trigger when its own
-  condition fires, such as a review that closes a project or a handoff that records the
-  same pattern for the third time. `handoff` ends by running a review skill on the
-  snapshot itself, so a session that closes with open SEV1 or SEV2 issues states them.
-
-Every connection is read-only and optional. `critique` works alone, and `retrospective`
-falls back to timestamps when no counters data exists.
-
-`close-session` sits outside the diagram because the records it leaves come from the three
-skills it runs. It runs the `retrospective`, `critique` and `handoff` protocols in sequence (a retro, a critique
-of that retro, an independent verification pass that writes the handoff) and then builds
-the next session's opening prompt from their output.
-
-`groundwork` sits outside it too. It keeps project records of its own (brief, plan, risks,
-decisions and status) and hands a session to `handoff` and `close-session` when they are
-installed.
-
-</details>
-
-## Optional hooks and tests
-
-| Skill | Optional extra | Without it |
-|---|---|---|
-| `retrospective` | A Stop hook, `scripts/retro_capture.py`, that captures marked lines from each session | You type the marked lines yourself (LOG mode) |
-| `handoff` | A UserPromptSubmit hook, `tools/session_watch.py`, that counts turns and says when to write a handoff | You decide when the session is long enough |
-| `close-session` | `retrospective`, `critique` and `handoff` installed beside it | It runs each missing phase inline at reduced quality and says so |
-
-A hook runs automatically once it is registered in `settings.json`. The retrospective
-README shows its registration, and `handoff/CLAUDE_md-snippet.md` shows the handoff one.
-The Python tools use the standard library only. CI runs the `handoff`, `kb-search` and
-`retrospective` test suites and the `groundwork` self-tests on every push, on Linux and Windows with Python 3.12,
-3.13 and 3.15, and you can run the test suites with `python -m pytest -q` in `handoff/tools/`, `kb-search/tools/`
-and `retrospective/scripts/`.
-`close-session/tools/test-run-cleanup.ps1` is a manual fixture for Windows PowerShell 5.1 only, not run in CI:
-`powershell -NoProfile -ExecutionPolicy Bypass -File close-session\tools\test-run-cleanup.ps1 -Work <new folder>`.
+<p>
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/art/rules-phone-dark.svg">
+    <source media="(max-width: 600px)" srcset="docs/art/rules-phone-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/art/rules-dark.svg">
+    <img src="docs/art/rules-light.svg" alt="Five rules. critique: every old finding becomes fixed, still present or withdrawn. retrospective: a finding is a claim plus evidence. handoff: decided and proposed never overlap. groundwork: variance is the target date minus the baseline date. kb-search ranks with BM25: the sum over words of ln(1 + (N - n + 0.5) / (n + 0.5)) times 2.5 f / (f + 1.5 (0.25 + 0.75 L / A)), where N is the number of pieces of text, n those with the word, f its uses in this piece, L the length of the piece and A the average length." width="100%">
+  </picture>
+</p>
 
 ## Where files go
 
-Documents (retros, handoffs and session-start prompts) go to a notes folder that your
-project's `CLAUDE.md` names under a "Where internal files live" heading. Without that
-heading, a skill asks once and then creates `notes/`, or `data/notes/` when `data/` is
-gitignored. Logs, journals and other skill state go under the project's `.claude/` folder.
+<p>
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/art/files-phone-dark.svg">
+    <source media="(max-width: 600px)" srcset="docs/art/files-phone-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/art/files-dark.svg">
+    <img src="docs/art/files-light.svg" alt="Where files go. In your project, the notes folder holds retros, handoffs and prompts for you to read. The .claude folder holds logs and journals for the skills." width="100%">
+  </picture>
+</p>
 
-## Other ways to install
+Name your notes folder in `CLAUDE.md` under "Where internal files live". If you don't, the skill asks once, writes that section for you and gives you the line for `.gitignore`.
 
-```bash
-./install.sh critique kb-search                 # only the skills you name
-.\install.ps1 -Skills critique,kb-search        # the same on Windows
-cp -r critique ~/.claude/skills/                # by hand, one folder per skill
-```
+## Go further
 
-The install scripts archive any existing copy of a skill before they replace it. On a
-hosted chat surface with project instructions, upload the skill folder or paste its
-`SKILL.md` and references into the project.
+- [Optional hooks](docs/REFERENCE.md#optional-hooks) that capture journal lines and count turns
+- [Other ways to install](docs/REFERENCE.md#other-ways-to-install), including one skill at a time
+- [Tests](docs/REFERENCE.md#tests) and [adapting the skills](docs/REFERENCE.md#adapting-to-your-setup)
 
-## Adapting to your setup
-
-Each skill's README has an "Adapting this skill" section for the parts that depend on
-your environment, such as where logs live and how to add a lens. The mechanism of logging,
-reconciling and never re-deriving transfers as it is, and every path or project name that
-needs changing is marked where it appears.
-
-## Author and support
-
-Written by [Adi Mendelowitz](https://adimendelowitz.dev). Open a GitHub issue for bugs or
-questions. MIT licence, see [`LICENSE`](LICENSE).
+By [Adi Mendelowitz](https://adimendelowitz.dev). [MIT licence](LICENSE). Questions and bugs go in a [GitHub issue](https://github.com/AdiMendelowitz/instrumented_skills/issues).

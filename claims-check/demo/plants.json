@@ -1,0 +1,62 @@
+[
+ {
+  "id": "P1",
+  "file": "rates.py",
+  "old": "Return the extra pence for weight above the first 500 grams.",
+  "new": "Return the extra pence for weight above the first 750 grams."
+ },
+ {
+  "id": "P2",
+  "file": "rates.py",
+  "old": "Express doubles the base price and leaves the weight charge unchanged.",
+  "new": "Express doubles the base price and the weight charge as well."
+ },
+ {
+  "id": "P3",
+  "file": "rates.py",
+  "old": "# Five parcels or more get ten per cent off, rounded down to a whole penny.",
+  "new": "# More than five parcels get ten per cent off, rounded down to a whole penny."
+ },
+ {
+  "id": "P4",
+  "file": "couriers.py",
+  "old": "A lower rank is preferred when two couriers take the same number of days.",
+  "new": "A higher rank is preferred when two couriers take the same number of days."
+ },
+ {
+  "id": "P5",
+  "file": "couriers.py",
+  "old": "# A courier's limit is inclusive: a parcel of exactly max_grams is accepted.",
+  "new": "# A courier's limit is exclusive: a parcel of exactly max_grams is refused."
+ },
+ {
+  "id": "P6",
+  "file": "couriers.py",
+  "old": "When no courier accepts it, the result is None and no error is raised.",
+  "new": "When no courier accepts it, a ValueError with the weight is raised."
+ },
+ {
+  "id": "P7",
+  "file": "couriers.py",
+  "old": "Return the courier names in alphabetical order, each name once.",
+  "new": "Return the courier names in the order given, each name once."
+ },
+ {
+  "id": "P8",
+  "file": "slots.py",
+  "old": "An hour outside opening times has 0 places and is not an error.",
+  "new": "An hour outside opening times raises a ValueError with the hour."
+ },
+ {
+  "id": "P9",
+  "file": "slots.py",
+  "old": "Raises KeyError when the hour holds no booking.",
+  "new": "Does nothing when the hour holds no booking."
+ },
+ {
+  "id": "P10",
+  "file": "slots.py",
+  "old": "# The search starts at the hour after `after`, so `after` itself is never returned.",
+  "new": "# The search starts at the hour `after` itself, so `after` can be returned."
+ }
+]

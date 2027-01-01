@@ -33,6 +33,9 @@ jobs:
       - name: kb-search tool tests
         working-directory: kb-search/tools
         run: python -m pytest -q -p no:cacheprovider
+      - name: claims-check tool tests
+        working-directory: claims-check/tools
+        run: python -m pytest -q -p no:cacheprovider
       - name: retrospective hook tests
         working-directory: retrospective/scripts
         run: python -m pytest -q -p no:cacheprovider

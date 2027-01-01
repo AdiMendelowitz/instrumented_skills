@@ -5,7 +5,7 @@
 # ~/.claude/skills-backup, outside the folder Claude Code loads skills from.
 #
 # Usage:
-#   ./install.sh                              # installs all six skills
+#   ./install.sh                              # installs all seven skills
 #   ./install.sh critique kb-search           # installs only the ones named
 
 set -euo pipefail
@@ -18,7 +18,7 @@ BACKUP_DIR="$(dirname "$DEST_DIR")/skills-backup"
 if [ "$#" -gt 0 ]; then
     SKILLS=("$@")
 else
-    SKILLS=(critique retrospective handoff kb-search close-session groundwork)
+    SKILLS=(critique retrospective handoff kb-search close-session groundwork claims-check)
 fi
 
 echo "Preflight:"

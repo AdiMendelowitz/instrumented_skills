@@ -4,7 +4,7 @@
 # under %USERPROFILE%\.claude\skills-backup, outside the folder Claude Code loads skills from.
 #
 # Usage:
-#   .\install.ps1                                   # installs all six skills
+#   .\install.ps1                                   # installs all seven skills
 #   .\install.ps1 -Skills critique,kb-search         # installs only the ones named
 #
 # If Windows blocks the script (downloaded from a zip), unblock it first:
@@ -12,7 +12,7 @@
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 param(
-    [string[]]$Skills = @("critique", "retrospective", "handoff", "kb-search", "close-session", "groundwork"),
+    [string[]]$Skills = @("critique", "retrospective", "handoff", "kb-search", "close-session", "groundwork", "claims-check"),
     [string]$Source = $PSScriptRoot,
     [string]$Destination = "$env:USERPROFILE\.claude\skills"
 )
