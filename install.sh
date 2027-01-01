@@ -5,7 +5,7 @@
 # ~/.claude/skills-backup, outside the folder Claude Code loads skills from.
 #
 # Usage:
-#   ./install.sh                              # installs all seven skills
+#   ./install.sh                              # installs all the skills
 #   ./install.sh critique kb-search           # installs only the ones named
 
 set -euo pipefail

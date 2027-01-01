@@ -9,7 +9,7 @@
 
 **Retros built from a journal of marked lines, where no lens reports a finding it cannot point to.**
 
-[All skills](../README.md) · [In detail](../docs/retrospective.md) · [The protocol](SKILL.md) · Version 1.14, depends on nothing
+[All skills](../README.md) · [In detail](../docs/retrospective.md) · [The protocol](SKILL.md) · Version 1.16, depends on nothing
 
 ## Quick start
 

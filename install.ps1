@@ -4,7 +4,7 @@
 # under %USERPROFILE%\.claude\skills-backup, outside the folder Claude Code loads skills from.
 #
 # Usage:
-#   .\install.ps1                                   # installs all seven skills
+#   .\install.ps1                                   # installs all the skills
 #   .\install.ps1 -Skills critique,kb-search         # installs only the ones named
 #
 # If Windows blocks the script (downloaded from a zip), unblock it first:

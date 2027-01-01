@@ -27,8 +27,8 @@
 </p>
 
 - **Phase 0** runs only where groundwork governs the project.
-- **Phase 1** runs a retro. Closing a project milestone always brings the full panel.
-- **Phase 2** critiques the retro and corrects it.
+- **Phase 1** runs the short LITE retro at an ordinary close. It runs a full one when the session ended a project milestone, when you ask for it, or when the last full retro is seven or more days old or has no date. Closing a project milestone always brings the full panel.
+- **Phase 2** critiques a full retro and corrects it. The short one skips this phase.
 - **Phase 3** gives the documents to a reader that did not see them being written, and turns what it finds into the handoff. Where that isn't possible, a second cold read stands in and the close says so.
 - **Phase 4** writes the next session's prompt, critiques it, and prints the message that starts it.
 

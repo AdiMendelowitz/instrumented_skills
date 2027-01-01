@@ -86,6 +86,15 @@ _Why: states the limits the solution must respect, so a plan that breaks one is 
 
 _Three lines: technical, business, timeline. Each is one line or `not applicable: reason`._
 
+#### Data and access
+
+_Why: a source the project may not use, keep or publish from ends it late when that is found late._
+
+| source | planned uses (collect, store, model, publish) | clause or written permission for each use, with its URL and the date read | duty to keep or delete | what is dropped if a use is refused |
+|---|---|---|---|---|
+
+_A use with no clause or permission behind it reads `unverified`. A request for go/no-go names every `unverified` source the outcome depends on and the cheapest check for it. Write `not applicable: no external source` when there is none._
+
 #### Open questions
 
 _Why: lists what is unknown with the date an answer is needed, so a late answer shows as a risk to the plan._
@@ -153,6 +162,7 @@ _Why: each milestone is a verifiable state with a completion condition and dates
   buffer:
   dependencies:
   verified:
+  actual_effort_hours:
   validated:
   status:
 ```
@@ -184,6 +194,7 @@ _Why: keeps the baseline dates intact while recording every approved change._
   milestone:
   what_changed:
   reason:
+  documents_affected:
   old_baseline:
   new_baseline:
   approval:
@@ -194,6 +205,19 @@ _A baseline date changes only through a record in this block. From 2026-12-14 th
 ## Risks and assumptions
 
 _Why: lists what could go wrong and what is taken as true, each with a trigger or test._
+
+### Debt rules
+
+_Why: settles before the plan is approved how long the result must last, what must stay right, which check proves it and the working rule. Rules: `references/raid-and-decisions.md` section 8._
+
+_1. Lifetime: throwaway with a deletion date, kept until a date, or maintained?_
+_2. What must stay right: the few behaviours, figures or claims that others will rely on._
+_3. The check: the cheapest one that would show any of them is wrong; when it runs, and who or what runs it._
+_4. How changes are accepted: the check passes, the change can be explained, and the owner approves any change to an expected result._
+
+### Register
+
+_Why: holds every entry in one table._
 
 | id | type | statement | trigger or test | response | review date | expiry date | need-by date | status |
 |---|---|---|---|---|---|---|---|---|

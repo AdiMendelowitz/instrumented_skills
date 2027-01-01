@@ -98,7 +98,7 @@ Run each from the root of this repository, for example `python groundwork/tools/
 
 - `lint_skill.py` runs 8 checks
 - `load_bytes.py` runs 5
-- `status_check.py` runs 155, or 154 with 1 skipped where the account can't create symlinks
+- `status_check.py` runs 156, or 155 with 1 skipped where the account can't create symlinks
 
 `evals/` holds 33 eval cases with 21 fixtures, and 23 trigger cases. The linter also keeps `SKILL.md` under 24,000 bytes.
 

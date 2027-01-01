@@ -161,7 +161,7 @@ References, loaded when the task needs them:
 - `references/tailoring.md`: load in `init`, `audit` and `retrofit`; axes, tier ratchet, loose-ends rule, agent-context inventory.
 - `references/milestones-and-timeline.md`: load in `plan`, `status`, and `init` at T2 or above (turn 2 writes PLAN and RAID); milestone schema, estimation, uplift, tolerance, change record, re-baseline.
 - `references/status-contract.md`: load in `init`, `plan` and `status`; the status block's keys and order, health levels, dimension rules, overall precedence, and which mode writes which field.
-- `references/raid-and-decisions.md`: load in `plan`, `status` and whenever the tier is T2 or higher; RAID fields, vocabulary, pre-mortem, ADR fields.
+- `references/raid-and-decisions.md`: load in `plan`, `status` and whenever the tier is T2 or higher; RAID fields, vocabulary, pre-mortem, ADR fields, technical debt (rules set before the plan is approved, entries, milestone review).
 - `references/portfolio.md`: load in `portfolio` and in the `close` apply turn (it writes PORTFOLIO rows); the file and its home, states, WIP limit, weekly review, ranking rule, loose ends, deferred benefits, what the review may write.
 - `references/close.md`: load in `close`; preconditions, the closure record, the closure gate, what the apply turn writes, handover.
 - `references/retrofit.md`: load in `retrofit`; phases A to F, batches, the whole-message approval sentence, backups, verify, rollback.

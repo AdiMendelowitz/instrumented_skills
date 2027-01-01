@@ -2,7 +2,7 @@
 
 status: provisional (built from one project; see Evidence)
 
-Every item is STATED by the project owner: the M, R, D and A items on 2026-11-25 14:43 ("ENDORSE recommended", ledger md5 3dac0057), the L items on 2026-11-25 16:17 ("ENDORSE recommended"), the K items on 2026-12-01 18:51 ("APPROVE change CR-29", a governed project record (private), ledger md5 5917f67f), each L item except L10 and L19 with the published source it came from (Evidence). Ids are the ledgers'.
+Every item is STATED by the project owner: the M, R, D and A items on 2026-11-25 14:43 ("ENDORSE recommended", ledger md5 3dac0057), the L items on 2026-11-25 16:17 ("ENDORSE recommended"), the K items on 2026-12-01 18:51 ("APPROVE change CR-29", a governed project record (private), ledger md5 5917f67f), the trivial-predictor, unit-and-range and rehearsal clauses and the three additions below the milestones on 2027-01-01 (no eval has tested them), each L item except L10 and L19 with the published source it came from (Evidence). Ids are the ledgers'.
 
 ## Applies to
 
@@ -18,14 +18,20 @@ None stated.
 
 Propose in this order; each line is the milestone and its done-when test.
 
-1. Data snapshot, datasheet and split manifest: done when each dataset has a datasheet (source, time window, licence, class ratio, known bias) and label provenance (labeller, label date, noise estimate, revision policy), duplicates and near-duplicates are removed before splitting, the manifest of every split carries integrity hashes, and the leakage and duplicate checks each pass their pass fixture and fail their fail fixture. (M3, D2, L2, L3, L6; STATED; CHARTER.md:135, gaps.md:10, gaps.md:20)
+1. Data snapshot, datasheet and split manifest: done when each dataset has a datasheet (source, time window, licence, class ratio, known bias; for every numeric input a published result depends on, model feature or not, its unit and plausible range, with a check that fails outside the range at each run) and label provenance (labeller, label date, noise estimate, revision policy), duplicates and near-duplicates are removed before splitting, the manifest of every split carries integrity hashes, and the leakage and duplicate checks each pass their pass fixture and fail their fail fixture. (M3, D2, L2, L3, L6; STATED; CHARTER.md:135, gaps.md:10, gaps.md:20)
 2. End-to-end baseline: done when the baseline runs from a fresh clone and its numbers are recorded. (M4; STATED; CHARTER.md:139)
 3. Evaluation protocol frozen: done when the protocol names the primary metric, the guardrail metrics, the operating point and the success, failure and inconclusive thresholds, and the protocol and split manifest are md5-pinned and read back equal, before any confirmatory result exists. (M2, D1, L10; STATED; CHARTER.md:134, CHARTER.md:140)
 4. Candidate selection on development data only: done when the selection report exists, with the tuning budget spent and the failed runs listed. (M5; STATED)
-5. Confirmatory verdict: done when the verdict file exists, whatever the verdict, with deviations from the protocol listed; the held-out data is touched once, here. (M6, D6; STATED; CHARTER.md:137)
+5. Confirmatory verdict: done when the whole run has first passed a rehearsal on made-up or development data in the environment of the real run, on an earlier day, and the verdict file exists, whatever the verdict, with deviations from the protocol listed; the held-out data is touched once, here. (M6, D6; STATED; CHARTER.md:137)
 6. Error analysis: done when results by slice and by time period are reported and the worst slice is named. (L12; STATED)
 7. Release by reproduction: done when a fresh clone reproduces every reported number within a tolerance stated in advance, with a manifest and a model card. (M7, D5, L13; STATED; CHARTER.md:141)
 8. Monitoring or not deployed: done when the brief records "not deployed", or, when deployed, the drift signal, its threshold, its owner and the retraining trigger are recorded. (L14; STATED; CHARTER.md:142)
+
+Additions to these tests, STATED by the project owner on 2027-01-01:
+
+- Milestone 1: the person who will interpret the metric has read ten raw items together with the code that scores them. (STATED)
+- Milestone 2: a like-for-like baseline (the reference method's settings on the same data) stands beside any published one; one fit of the planned size has run where the real run will, with its time and peak memory recorded; and training reached its stopping rule, or the cap it hit is an open risk. (STATED)
+- Milestone 3: the rule for comparing a re-run with the record (exact, or a tolerance per quantity) is set from a measured comparison of the machines in use. (STATED)
 
 By tier: T1 proposes milestones 1 and 2; T2 all milestones; T3 all, and proposes that milestone 8 is done and the security record (L16) exists before milestone 7 closes, so at T3 milestone 8 is dated ahead of milestone 7. (L19; STATED)
 
@@ -65,7 +71,7 @@ Propose a pattern only for a milestone the By tier line includes for the project
 - The operating point is fixed on development data before held-out data is scored; a look at held-out data after the verdict is labelled exploration and changes no confirmatory number or decision. (K3; STATED; kit.md:24, kit.md:55, kit.md:93)
 - An acceptance gate is written as exact arithmetic, tested at its boundary values, and states its pass probability for a model at the target and at the limit, since a gate on a point estimate passes a model at the limit about half the time. (K4; STATED; kit.md:27, kit.md:87)
 - When observations are grouped (time window, family, site), intervals resample the groups or apply a design effect, and an interval that assumes independence says so. (K5; STATED; kit.md:34, kit.md:86)
-- The comparison with a baseline is paired on the same test items, resampling groups, and a simple model (linear or heuristic) is reported beside any published baseline. (K6, K7; STATED; kit.md:35, kit.md:47)
+- The comparison with a baseline is paired on the same test items, resampling groups, and a simple model (linear or heuristic) and a trivial predictor (a constant or the base rate) are scored on real development data before the protocol is frozen, and reported beside any published baseline; every model the project ships or runs live counts as a candidate. (K6, K7; STATED; kit.md:35, kit.md:47)
 - When the test class ratio cannot match deployment (L5), precision is also reported at the stated deployment prevalence. (K8; STATED; kit.md:37, kit.md:88)
 - Calibration (a reliability diagram with bin counts, and the Brier score), measured at the stated deployment prevalence, is reported when scores will be read as probabilities. (K9; STATED; kit.md:42)
 - Rates are shown against the threshold on the development splits, and on held-out data only after the verdict, as exploration, beside the single operating point. (K10; STATED; kit.md:38)

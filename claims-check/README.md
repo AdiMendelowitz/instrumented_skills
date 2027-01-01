@@ -24,13 +24,10 @@ The skill never edits your code.
   </picture>
 </p>
 
-| | |
-|---|---|
-| Protocol | v2.0 |
-| Run it with | `/claims-check`, or `python tools/claims_check.py` |
-| Needs | Python 3.12 or later. The reader also needs Claude Code |
-| Tests | 121, run with `python -m pytest -q` in `tools/` |
-| Depends on | nothing outside its own folder |
+- **Run it with** `/claims-check`, or `python tools/claims_check.py`
+- **Needs** Python 3.12 or later. The reader also needs Claude Code
+- **Tests:** run `python -m pytest -q` in `tools/`
+- **Depends on** nothing outside its own folder
 
 > [!WARNING]
 > The reader sends the text of the package's Python files to the model provider behind your

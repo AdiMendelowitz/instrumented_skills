@@ -106,7 +106,7 @@ When a session holds no marker at all, the hook writes one `zero-extract` line t
 
 `/retrospective actions [slug|all] [--overdue]` lists each action's latest status by due date and flags the overdue ones.
 
-LITE is a small retro that `critique` or `handoff` starts. It runs only when at least two of its five conditions hold, such as a finding that recurs across runs or a request for lessons. It writes up to 12 journal lines and at most one action, and it never convenes the panel. The conditions are in [`references/lite.md`](../retrospective/references/lite.md).
+LITE is a small retro that `critique`, `handoff` or `close-session` starts. From `critique` and `handoff` it runs only when at least two of its five conditions hold, such as a finding that recurs across runs or a request for lessons. It writes up to 12 journal lines and at most one action, and it never convenes the panel. The conditions are in [`references/lite.md`](../retrospective/references/lite.md).
 
 ## Adapting this skill
 

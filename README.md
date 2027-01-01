@@ -3,14 +3,14 @@
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/art/hero-phone-dark.svg">
     <source media="(max-width: 600px)" srcset="docs/art/hero-phone-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="docs/art/hero-dark.svg">
-    <img src="docs/art/hero-light.svg" alt="instrumented_skills. A folded crane carries six skills, one on each part: critique, retrospective, handoff, kb-search, close-session and groundwork. The seventh, claims-check, is a folded speech bubble that stands apart." width="100%">
+    <img src="docs/art/hero-light.svg" alt="instrumented_skills. A folded crane carries a skill on each part: critique, retrospective, handoff, kb-search, close-session and groundwork. Apart from it stands claims-check, a folded speech bubble." width="100%">
   </picture>
 </h1>
 
 [![ci](https://github.com/AdiMendelowitz/instrumented_skills/actions/workflows/ci.yml/badge.svg)](https://github.com/AdiMendelowitz/instrumented_skills/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-**Six Claude Code skills that work from a written record of earlier sessions, and a seventh that checks code comments.**
+**Claude Code skills that work from a written record of earlier sessions, plus claims-check, which checks code comments.**
 
 Without a record, a plan that was only proposed soon reads like one that was agreed, and a defect found on Monday is found again on Thursday.
 
@@ -55,7 +55,7 @@ Each skill works on its own.
 > [!IMPORTANT]
 > One step of claims-check sends your Python files to the model provider behind your Claude Code login.
 
-The thinking behind the first six is on the blog, in [Skills That Remember](https://blog.adimendelowitz.dev/skills/intro.html).
+The thinking behind the skills that keep a record is on the blog, in [Skills That Remember](https://blog.adimendelowitz.dev/skills/intro.html).
 
 ## How they connect
 
@@ -75,7 +75,7 @@ Solid red arrows are records. Dashed blue arrows are signals.
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/art/connect-phone-dark.svg">
     <source media="(max-width: 600px)" srcset="docs/art/connect-phone-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="docs/art/connect-dark.svg">
-    <img src="docs/art/connect-light.svg" alt="How six of the skills connect. Records: critique sends its log, retrospective its journal and handoff its snapshots to kb-search, and critique sends its run counts to retrospective. Signals: handoff asks critique for a review, and critique and handoff may start a short retrospective." width="100%">
+    <img src="docs/art/connect-light.svg" alt="How the skills connect. Records: critique sends its log, retrospective its journal and handoff its snapshots to kb-search, and critique sends its run counts to retrospective. Signals: handoff asks critique for a review, and critique and handoff may start a short retrospective." width="100%">
   </picture>
 </p>
 

@@ -43,6 +43,7 @@ _Why: each is a state of the form "X exists and is accepted" with a completion c
   buffer:
   dependencies:
   verified:
+  actual_effort_hours:
   validated:
   status:
 ```
@@ -78,6 +79,7 @@ _Why: records each approved change to scope, dates or outcome while the baseline
   milestone:
   what_changed:
   reason:
+  documents_affected:
   old_baseline:
   new_baseline:
   approval:

@@ -12,10 +12,10 @@ Every connection is optional, and each skill works alone.
 
 - **kb-search reads what the others write.** `critique` already reconciles a file against its own last log entry. With `kb-search` it can also ask whether the same root cause fired on another file. A retro can check whether an old action was ever done, and a handoff can look up what a past session settled.
 - **critique's run counts feed the finance lens.** Every log entry has a `counters` block with calls, bytes, output characters, severities, and new and carried findings. `retrospective` can cite it as evidence for a cost finding. Without it, the lens uses the time between journal lines.
-- **critique and handoff can start a short retro.** The signal is a problem that keeps coming back, such as a finding still present after two or more runs, or a handoff with a filled PATTERN section. The short retro, called LITE, writes a few journal lines.
+- **critique and handoff can start a short retro.** The signal is a problem that keeps coming back, such as a finding still present after two or more runs, or a handoff with a filled PATTERN section. The short retro, called LITE, writes a few journal lines. close-session starts it at every ordinary close.
 - **handoff asks for a review of its own snapshot.** Serious findings are fixed and the rest are listed.
 
-Three skills stand apart from the diagram:
+These skills stand apart from the diagram:
 
 - `close-session` runs `retrospective`, `critique` and `handoff` in sequence, then writes the next session's opening prompt.
 - `groundwork` keeps project records of its own, and hands a session to `handoff` and `close-session` when they are installed.

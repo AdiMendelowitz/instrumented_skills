@@ -67,6 +67,15 @@ _Why: states the limits the solution must respect, so a plan that breaks one is 
 
 _Three lines: technical, business, timeline. Each is one line or `not applicable: reason`._
 
+### Data and access
+
+_Why: a source the project may not use, keep or publish from ends it late when that is found late._
+
+| source | planned uses (collect, store, model, publish) | clause or written permission for each use, with its URL and the date read | duty to keep or delete | what is dropped if a use is refused |
+|---|---|---|---|---|
+
+_A use with no clause or permission behind it reads `unverified`. A request for go/no-go names every `unverified` source the outcome depends on and the cheapest check for it. Write `not applicable: no external source` when there is none._
+
 ### Open questions
 
 _Why: lists what is unknown with the date an answer is needed, so a late answer shows as a risk to the plan._

@@ -11,6 +11,7 @@ Load in `plan` and `status`, and whenever the tier is T2 or higher. RAID covers 
 5. ADR fields
 6. T1 decision table
 7. Existing decision logs
+8. Technical debt
 
 ## 1. RAID fields
 
@@ -33,7 +34,7 @@ A literal pipe inside a cell is written `\|`, as in GitHub-flavoured Markdown ta
 
 The excluded file names in SKILL.md apply to every RAID read. When exposure scores high, or the project handles personal, secret, hostile or untrusted data (for example malware samples or scraped third-party content), RAID carries at least one entry on secrets or sensitive data, with a test. Each threat that the Security section of the brief names with a check becomes a type R entry whose trigger or test is that check; with GSD as engine the test reads GSD's own result (the phase's `<threat_model>` block, the `*-SECURITY.md` file that `/gsd-secure-phase` writes), and groundwork writes nothing into `.planning/`.
 
-A statement without a trigger or test cannot change state, so write the test first. In `plan` mode every external dependency and every risk named at intake becomes an entry with a trigger or test and a review date; a dependency that sits only inside a milestone row is a defect. At T1 the entries go in the risks section of `CHARTER.md`.
+A statement without a trigger or test cannot change state, so write the test first. In `plan` mode every external dependency and every risk named at intake becomes an entry with a trigger or test and a review date; a dependency that sits only inside a milestone row is a defect. A service the plan uses that runs out (CI minutes, a model allowance) is entered as a risk whose review date is the date it resets. At T1 the entries go in the risks section of `CHARTER.md`.
 
 ## 2. Status vocabulary
 
@@ -89,3 +90,27 @@ At T1 keep six columns inside `CHARTER.md`: date, decision, why, reversible (Y/N
 ## 7. Existing decision logs
 
 When `.planning/PROJECT.md` has a Key Decisions table, or a Superpowers spec records a decision, that is the decisions file for the registry. Read it and do not create `DECISIONS.md` beside it. Add a groundwork ADR only for a decision the existing log does not hold, and point the registry at both.
+
+## 8. Technical debt
+
+Technical debt is a shortcut, or a constraint found later, that makes the next change slower or riskier. It sits in code, data, documents, settings and tests. Say in advance what must stay right, record only what will matter again, and act when it gets in the way.
+
+**Before the plan is approved**, answer four questions under "Debt rules" in `RAID.md` (T1: in the risks section of `CHARTER.md`), one or two lines each. A plan approved earlier answers them before its next milestone is DONE.
+
+1. Lifetime: throwaway, kept until a date, or maintained? A throwaway gets a deletion date and skips the other three, until a decision or deliverable relies on it.
+2. What must stay right: the few behaviours, figures or claims that others will rely on.
+3. The check: the cheapest one that would show any of them is wrong, one command where possible, otherwise a named manual check; when it runs, and who or what runs it. It passes before the first milestone is DONE. A final evaluation, such as a held-out test set, stays out of the recurring check.
+4. How changes are accepted: the check passes and the change can be explained. The owner approves any change to an expected result, a tolerance or the reach of a test, on evidence that does not come from the changed output. A rule that a tool can test goes in the check; an instruction file holds only the rest.
+
+**When a shortcut or constraint is likely to matter again**, add a type I entry; leave the others out. Its statement opens with `Debt:` and gives the place and the later cost. Its trigger is the event that makes it due, such as "a second data source is added". Its response may read `decide when due`; the fix, its hours and its test are worked out then. Its review date is the target date of the milestone that will next touch the place, else of the last one. A code comment may name the entry's id and never replaces it. A result known to be wrong is a defect, not debt: fix it, or enter it as TRIGGERED.
+
+**Before each milestone is marked DONE**, run the check, then look only at entries whose trigger has fired, at what slowed the work since the last milestone, and at what the next one will touch. Leave the rest alone. Drifted copies, checks nobody runs, unused files and expiring values are common finds. Show each find with the smallest evidence that demonstrates it: a failing example, an observed cost, or the two passages that disagree.
+
+An entry whose trigger has fired gets one of four verdicts:
+
+- delete: remove the thing, after a check of who or what still uses it and the owner's yes;
+- fix: now, or as an activity of the next milestone, with the entry TRIGGERED until the fix lands;
+- drop the part of the scope that depends on it;
+- accept: the owner says so in words; the entry is CLOSED with that reason and a new entry carries the next trigger. Nothing that rests on it is called verified.
+
+Moving its review date is not a verdict; an entry that was looked at and whose trigger has not fired gets its date by the rule above. `status` prints the RAID edits and waits for the owner's yes, as in section 3 step 6. Set no fixed share of time for debt, no target of zero warnings and no score that decides the order: no source found supports them. This step is a design choice, and no source found tests it as a whole.

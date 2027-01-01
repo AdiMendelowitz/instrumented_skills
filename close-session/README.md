@@ -9,7 +9,7 @@
 
 **End a session with a record the next one can act on from its first turn.**
 
-[All skills](../README.md) · [In detail](../docs/close-session.md) · [The protocol](SKILL.md) · Version 1.19, works best with `retrospective`, `critique` and `handoff`
+[All skills](../README.md) · [In detail](../docs/close-session.md) · [The protocol](SKILL.md) · Version 1.21, works best with `retrospective`, `critique` and `handoff`
 
 ## Quick start
 
@@ -28,7 +28,7 @@ When a session is wrapping up, run `/close-session`. You get a five-line summary
 
 ## What it writes
 
-Each document builds on the one before it. All of them go to your [notes folder](../README.md#where-files-go).
+Each document builds on the one before it. An ordinary close writes a few journal lines instead of the retro. All of them go to your [notes folder](../README.md#where-files-go).
 
 <p>
   <picture>
@@ -41,7 +41,7 @@ Each document builds on the one before it. All of them go to your [notes folder]
 
 Every file is read back after writing. A write that can't be verified is reported as unverified.
 
-If one of the three skills is missing, its phase runs at reduced quality and the close says so.
+If `retrospective`, `critique` or `handoff` is missing, its phase runs at reduced quality and the close says so.
 
 ## Read more
 

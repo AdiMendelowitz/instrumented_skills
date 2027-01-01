@@ -17,7 +17,7 @@ Every verification (file exists, command output, git state) is a command run and
 output reported, never inferred.
 
 ## STEP 0: get informed, read-only, batched
-Read in one pass: <handoff path>, <patched retrospective path>, <any STATE-named files>.
+Read in one pass: <handoff path>, <patched retrospective path, full run only>, <any STATE-named files>.
 Nothing above is fact until re-checked against its actual current state; a prior session's
 claim a file was written is not evidence it exists.
 

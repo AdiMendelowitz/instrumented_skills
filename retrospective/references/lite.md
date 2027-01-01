@@ -1,8 +1,10 @@
 # Bundle: lite
 
-Bounded mini-retro invoked from /critique or /handoff. Total cost: the trigger test, at most 2 reads beyond files already in context, ≤ 12 journal lines, ≤ 1 action line. Never open RUN machinery, never write a retro document, never convene the panel.
+Bounded mini-retro invoked from /critique, /handoff or /close-session. Total cost: the trigger test, at most 2 reads beyond files already in context, ≤ 12 journal lines, ≤ 1 action line. Never open RUN machinery, never write a retro document, never convene the panel.
 
 ## Trigger test (the judgement call)
+
+A call from /close-session skips the count below, but the hard exclusions still hold.
 
 Run LITE only when at least 2 of the following hold; otherwise decline silently and let the caller finish normally:
 
@@ -22,7 +24,8 @@ Condition 3 exists because a defect that survives a review cycle is a process pr
 2. Write journal lines, schema per SKILL.md, capped at 12 total:
    - from /critique: one `result` line per SEV1-2 finding class (not per finding), one `friction` line per STILL-PRESENT recurrence naming the run count, one `win` line if the run was clean or a prior finding resolved.
    - from /handoff: one `decision` line per DECIDED item not yet journalled, `expect` filled from the session's stated intent; one `friction` line per PATTERN entry with its occurrence count; one `event` line for the OBJ.
-3. At most one action, and only when a recurrence (critique) or a 2+ occurrence pattern (handoff) is present. Horizon S, owner set (defaulting to the user), due date set, appended to `actions.jsonl`. First-time observations never generate actions; they wait for a full retro.
+   - from /close-session, where no handoff exists yet: one `friction` line for each thing that went wrong twice or more this session, with its count, and one `event` line for what the session set out to do. Its decision lines come from the capture hook or from close-session Phase 1, so add none here.
+3. At most one action, and only when a recurrence (critique) or a 2+ occurrence pattern (handoff or close-session) is present. Horizon S, owner set (defaulting to the user), due date set, appended to `actions.jsonl`. First-time observations never generate actions; they wait for a full retro.
 4. Report to the caller in one line: `LITE: <n> journal lines, <0|1> action, slug <slug>` (or `LITE: declined, <reason in 4 words>`). The caller embeds this line in its own output and continues.
 
 ## Caller integration

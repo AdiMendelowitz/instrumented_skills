@@ -579,7 +579,8 @@ def _evaluate(files, today, week=None):
     opens = [m for m in ms if m["status"] not in ("DONE", "DROPPED")]
     nm = min(opens, key=lambda m: (m["tgt"] or date.max, m["line"])) if opens else None
     na = "not applicable: no open milestone"
-    nxt, var, ml, over = dict(id=na, baseline_date=na, current_target_date=na, forecast_date=na), na, [], []
+    unplanned = "" if (files.get("CLOSURE.md") or "").strip() else ", next horizon unplanned"
+    nxt, var, ml, over = dict(id=na + unplanned, baseline_date=na, current_target_date=na, forecast_date=na), na, [], []
     for m in opens:  # R3: every open milestone gets a status word
         b, t = eff.get(m["id"]), m["tgt"]
         if b is None or t is None:
@@ -1220,6 +1221,11 @@ def selftest(root, tpl_path=TPL, nested=False):
         s = r["health"]["schedule"]
         return s[0] == "amber" and "M2 AT RISK" in s[1] and "M3 AT RISK" in s[1], str(s)
     attempt("R3 every milestone at the worst level is named, comma separated", r3b)
+
+    def p1():
+        a, b = (ev("closing-project", "2026-10-20", [put("CLOSURE.md", x)])["next_milestone"]["id"] for x in ("", "Closed.\n"))
+        return a == "not applicable: no open milestone, next horizon unplanned" and b == "not applicable: no open milestone", f"{a} | {b}"
+    attempt("P1 no open milestone: next horizon unplanned until CLOSURE.md has text", p1)
 
     # ---- R4: forecast ----
     def fc(today, muts=(), i=0):

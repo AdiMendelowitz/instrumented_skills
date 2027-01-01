@@ -4,7 +4,7 @@ description: "Closes a working session: adversarial retrospective, critique to c
 allowed-tools: Read, Write, Glob, Grep, Task, Bash
 ---
 
-PROTOCOL: close-session v1.19
+PROTOCOL: close-session v1.21
 SLUG: the project or piece of work this session was about; take it from what the user names, or
 from the working directory's own name, or from the piece of work under discussion if the
 session scoped to one bounded thing rather than the whole project (`<project>-<topic>`). If none
@@ -108,14 +108,28 @@ Where no capture hook ran in this session (a hosted session, or a machine where 
 installed), first write one `decision` line to `.claude/retro-log/journal/<SLUG>.jsonl`, staged per
 Destinations rule 2 (rule 5 where no folder is connected) where `.claude/` cannot be written, for
 each choice the user made this session that is not yet journalled. It uses `retrospective`'s journal
-schema: `ts`, `slug` (this SLUG), `type`, `txt`, `expect`, `links`, `sid`, `src` (`manual`). Set
-`expect` to the outcome the user stated at the time, else null; do not ask for it now, since that
+schema: `ts`, `slug` (this SLUG), `type`, `txt` (beginning `at close: `), `expect`, `links`, `sid`,
+`src` (`manual`). Set `expect` to the outcome the user stated at the time, else null; do not ask for it now, since that
 would be hindsight; a decision written with null `expect` is reviewed as unresolved. The
 retrospective reads them as journal lines, but since they are written at close and not at the
-decision point, R1's friction test treats them as absent.
+decision point, R1's friction test does not count them; the `at close: ` prefix marks them for it.
 
-Run `/retrospective run <SLUG>`, or walk its RUN-mode phases inline if the skill isn't directly
-invocable here. Tier by `retrospective`'s own journal-line count, except: force its T3
+Run `/retrospective lite <SLUG>` unless this session ended a project milestone, the user asked for a
+retrospective, or the slug's last full retro is seven or more days old or cannot be dated. Date it
+from the newest `retro-marker` line in the journal or in a staged `pending-journal-*.jsonl`, else
+from the newest file for the slug in `<notes-root>/retros/`; where neither can be read, ask once in
+one line. A lite run writes no retro document, so: Phase 2 is skipped; the Phase 3 fork, or the
+cold read in its place, reads the lite lines and the session's files; STATE and prior open actions
+come from the files themselves and the newest handoff; PATTERN and REJECTED are filled from this session's journal
+lines and messages, since there is no R2, R4 or R5; Phase 4 step 1 names the handoff only; no
+`APPLY` line is written; in Close, line 1 says `lite`, line 2 gives the main
+friction line and line 5 gives two paths and the file that
+holds the lite lines. If LITE declines, or writes no friction line, line 2 says so; if it wrote nothing, line 5 names no lite
+file. Without the `retrospective` skill, write the lines here instead: one `friction` line for each thing that went
+wrong twice or more, and one `event` line for what the session set out to do. The rest of this phase is for a full run.
+
+In those cases run `/retrospective run <SLUG>`, or walk its RUN-mode phases inline if the skill
+isn't directly invocable here. Tier by `retrospective`'s own journal-line count, except: force its T3
 (Close-out) regardless of line count when this session ended a project milestone rather than a
 single task, since under-tiering a milestone close to T1/T2 skips the full panel this chain
 depends on downstream.
